@@ -1,22 +1,50 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>쿠오바디스</title>
-<link rel="stylesheet" href="css/trilogy_transition.css">
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2a2723;color:#2b2822;font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
-main{width:min(1000px,calc(100vw - 32px));padding:32px 0}
-h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;color:#efe4c8;font-size:36px;line-height:1.25;margin:0 0 22px;letter-spacing:.02em}
-.brand-ko{font-size:inherit;line-height:inherit}
-.brand-en{font-size:14px;font-weight:600;letter-spacing:.26em;color:#c7bba0;text-transform:uppercase}
-.brand-coup{color:#d8b96a}
-.brand-vadis{color:#c7bba0}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-img{display:block;width:100%;height:auto;margin:0 0 16px}
-a{display:block;box-sizing:border-box;background:#fbf8ee;border-left:6px solid #55643f;padding:20px 24px;color:inherit;text-decoration:none}
-a:hover,a:focus-visible{background:#fff;outline:3px solid #d8b96a}
-b{display:block;font-size:22px;margin-bottom:6px}
-nav a .card-desc{display:block;font-size:16px;line-height:1.6}
-</style></head><body><main><h1><span class="brand-ko" data-i18n="brand.title">쿠오바디스</span><span class="brand-en" data-i18n-brand="coup-vadis"><span class="brand-coup">COUP</span> <span class="brand-vadis">VADIS</span></span></h1>
-<nav><a href="index.html" id="go-s01"><img src="art/illust/S01_ILL_OB07_R5.png" width="1536" height="864" alt=""><b>서명한 사람</b><span class="card-desc">소장 아론 발렉의 이야기.</span></a>
-<a href="s02.html" id="go-s02"><img src="art/s02/TITLE.png" width="1536" height="864" alt=""><b>새벽의 서명</b><span class="card-desc">보안사령관 루카스 하르트의 이야기.</span></a>
-<a href="s03.html" id="go-s03"><img src="art/s03/TITLE.png" width="1536" height="864" alt=""><b>여섯 시간의 서명</b><span class="card-desc">대통령 빅토르 노박의 이야기.</span></a></nav>
-</main><script src="js/trilogy_transition.js"></script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>쿠오바디스</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/trilogy_transition.css">
+  <link rel="stylesheet" href="css/menu_title.css">
+</head>
+<body>
+  <main class="menu-shell">
+    <section id="title-screen" class="title-screen" aria-labelledby="game-title">
+      <div class="title-art" aria-hidden="true">
+        <img src="art/illust/S01_ILL_OB07_R5.png" width="1536" height="864" alt="">
+      </div>
+      <div class="title-content">
+        <div class="title-rule" aria-hidden="true"></div>
+        <h1 id="game-title" tabindex="-1">
+          <span class="brand-ko" data-i18n="brand.title">쿠오바디스</span>
+          <span class="brand-en" data-i18n-brand="coup-vadis"><span class="brand-coup">COUP</span> <span class="brand-vadis">VADIS</span></span>
+        </h1>
+        <button id="start-game" class="start-button" type="button" aria-controls="scenario-screen">
+          <span>게임 시작</span><span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="fiction-notice">본 작품은 실제 역사적 사실과 직접적인 관계가 없는 창작물로, 등장인물과 사건 및 배경은 허구로 구성하고 각색하였습니다.</p>
+      </div>
+    </section>
+    <section id="scenario-screen" class="scenario-screen" aria-labelledby="scenario-title" hidden>
+      <header class="scenario-header">
+        <div>
+          <span class="scenario-brand" data-i18n-brand="coup-vadis"><span class="brand-coup">COUP</span> <span class="brand-vadis">VADIS</span></span>
+          <h2 id="scenario-title" tabindex="-1">시나리오 선택</h2>
+        </div>
+        <button id="back-to-title" class="back-button" type="button"><span aria-hidden="true">←</span> 타이틀로 돌아가기</button>
+      </header>
+      <nav class="scenario-grid" aria-label="3부작 시나리오">
+        <a href="index.html" id="go-s01"><img src="art/illust/S01_ILL_OB07_R5.png" width="1536" height="864" alt=""><b>서명한 사람</b><span class="card-desc">소장 아론 발렉의 이야기.</span></a>
+        <a href="s02.html" id="go-s02"><img src="art/s02/TITLE.png" width="1536" height="864" alt=""><b>새벽의 서명</b><span class="card-desc">보안사령관 루카스 하르트의 이야기.</span></a>
+        <a href="s03.html" id="go-s03"><img src="art/s03/TITLE.png" width="1536" height="864" alt=""><b>여섯 시간의 서명</b><span class="card-desc">대통령 빅토르 노박의 이야기.</span></a>
+      </nav>
+    </section>
+  </main>
+  <noscript>
+    <style>#title-screen{display:none!important}#scenario-screen[hidden]{display:block!important}#back-to-title{display:none!important}</style>
+  </noscript>
+  <script src="js/trilogy_transition.js"></script>
+  <script src="js/menu_title.js"></script>
+</body>
+</html>
