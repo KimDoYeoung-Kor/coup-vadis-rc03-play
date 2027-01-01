@@ -11,6 +11,32 @@
 body { margin: 0; min-width: 0; min-height: 100vh; background: var(--menu-bg); color: var(--menu-ink); }
 button { font: inherit; cursor: pointer; }
 button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--menu-gold); outline-offset: 4px; }
+.menu-audio-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(216,185,106,.55);
+  border-radius: 3px;
+  background: rgba(33,30,26,.82);
+  color: var(--menu-ink);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.menu-audio-toggle:hover { background: rgba(56,48,38,.92); border-color: var(--menu-gold); }
+.menu-audio-toggle .audio-icon { flex: none; }
+.menu-audio-toggle .audio-mute-mark { display: none; }
+.menu-audio-toggle.is-muted { color: var(--menu-muted); border-color: rgba(199,187,160,.45); }
+.menu-audio-toggle.is-muted .audio-wave { display: none; }
+.menu-audio-toggle.is-muted .audio-mute-mark { display: block; }
 .title-screen {
   position: relative;
   isolation: isolate;
@@ -65,7 +91,7 @@ button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.scenario-screen { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) clamp(16px, 3vw, 40px); animation: menu-appear .3s ease-out both; }
+.scenario-screen { max-width: 1120px; margin: 0 auto; padding: max(clamp(24px, 5vw, 64px), 74px) clamp(16px, 3vw, 40px) clamp(24px, 5vw, 64px); animation: menu-appear .3s ease-out both; }
 .scenario-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .scenario-header h2 { margin: 8px 0 0; font-size: 36px; line-height: 1.25; }
 .back-button { min-height: 44px; padding: 9px 15px; border: 1px solid #8c7951; border-radius: 3px; background: transparent; color: var(--menu-ink); font-size: 15px; }
@@ -78,6 +104,7 @@ button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--
 .card-desc { display: block; font-size: 16px; line-height: 1.6; word-break: keep-all; }
 @keyframes menu-appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 699px) {
+  .menu-audio-toggle { top: 12px; right: 12px; padding: 8px 12px; font-size: 13px; }
   .title-screen { display: flex; align-items: stretch; padding: 0 20px 28px; }
   .title-art { inset: 0 0 auto; height: 42vh; height: 42svh; }
   .title-art img { object-position: center; }
@@ -90,5 +117,5 @@ button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--
 }
 @media (prefers-reduced-motion: reduce) {
   .title-content, .scenario-screen { animation: none; }
-  .start-button { transition: none; }
+  .start-button, .menu-audio-toggle { transition: none; }
 }

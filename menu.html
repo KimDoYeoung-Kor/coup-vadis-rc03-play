@@ -10,6 +10,16 @@
 </head>
 <body>
   <main class="menu-shell">
+    <button id="menu-audio-toggle" class="menu-audio-toggle" type="button" aria-pressed="false" aria-label="배경음악 끄기">
+      <svg class="audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path class="audio-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path class="audio-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        <path class="audio-mute-mark" d="M16 9l6 6M22 9l-6 6"></path>
+      </svg>
+      <span class="audio-label">소리 켬</span>
+    </button>
+    <audio id="menu-bgm" src="audio/bgm/bgm_01_title.mp3" preload="auto" loop data-track-id="BGM_01_TITLE"></audio>
     <section id="title-screen" class="title-screen" aria-labelledby="game-title">
       <div class="title-art" aria-hidden="true">
         <img src="art/illust/S01_ILL_OB07_R5.png" width="1536" height="864" alt="">
@@ -42,7 +52,7 @@
     </section>
   </main>
   <noscript>
-    <style>#title-screen{display:none!important}#scenario-screen[hidden]{display:block!important}#back-to-title{display:none!important}</style>
+    <style>#title-screen{display:none!important}#scenario-screen[hidden]{display:block!important}#back-to-title,#menu-audio-toggle{display:none!important}</style>
   </noscript>
   <script src="js/trilogy_transition.js"></script>
   <script src="js/menu_title.js"></script>
