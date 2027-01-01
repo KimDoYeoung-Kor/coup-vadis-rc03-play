@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>쿠오바디스 — 서명한 사람</title>
+  <meta name="claude:search" content="쿠오바디스 S01 웹 게임 플레이 검수본. 가상의 공화국에서 항구도시 군수기지사령관이 되어 시간이 흐르는 동안 선택하고 결행을 준비하는 텍스트 정치 드라마 게임이다. 서류철·수첩·편지·신문 오림 같은 종이 문서 화면에 도트풍 삽화를 싣고, 수첩과 편지는 손글씨로 적혀 있다. 대화 장면은 말하는 인물의 초상과 함께 한 줄씩 진행되고 끝난 말은 위쪽 대화 기록에 쌓인다. 인터랙티브 픽션, 정치 시뮬레이션.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700;800&family=Gowun+Batang:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- S01-ARTPASS-01: 아트패스 2 층. 아트 단일 원천(art/art.css + art/assets/). 기획 UI 도 이 파일을 읽는다. 글꼴을 못 받으면 맑은 고딕·바탕으로 대체 -->
+  <link rel="stylesheet" href="art/art.css">
+  <!-- S01-ILL-R5-MAINLINE: R5 승인 삽화 표시(크기·틀). 매핑은 js/illust.js -->
+  <link rel="stylesheet" href="art/illust.css">
+  <!-- S01-PORTRAIT-DIALOGUE-01 R2: 대화 연출(지금 말하는 자리 + 위쪽 대화 기록). 동작은 js/ui.js dialogueBlock · dlg* -->
+  <link rel="stylesheet" href="art/dialogue.css">
+  <!-- S01-HANDWRITING-01: 펜으로 쓴 기록물(수첩·편지·서명·포스트잇 이름)만 필기체. 글꼴 art/fonts/(OFL 1.1, 고지 FONT_NOTICE.md). file:// CORS 안내 해소를 위해 @font-face(art/hand.css)로 직접 로드 -->
+  <link rel="stylesheet" href="art/hand.css">
+  <link rel="stylesheet" href="audio/s01_audio_ui.css">
+  <link rel="stylesheet" href="css/ingame_menu.css">
+  <link rel="stylesheet" href="css/trilogy_transition.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="row1">
+      <span class="brand"><span class="brand-ku">쿠</span>오바디스</span>
+      <!-- H13-QA-UI: 영향력 수치를 상단 바에 상시 표시(표시 전용). 값은 ui.js renderInfluence 가 #influence 와 함께 갱신한다. 측면 #influence 는 그대로 -->
+      <span id="top-influence" class="top-inf" title="영향력">영향력 <strong id="top-inf-value">—</strong></span>
+      <span class="row1-btns">
+        <button id="btn-prologue" class="mini mini-prologue" type="button" hidden aria-label="프롤로그 다시 보기">← 프롤로그<span class="mini-more"> 다시 보기</span></button>
+        <button id="btn-newgame" class="mini" type="button">새 게임</button>
+      </span>
+    </div>
+    <div class="row2">
+      <div class="timebox">
+        <strong id="clock">시작 전</strong>
+        <span id="clock-state" class="state">시작 전</span>
+        <div class="weekbar"><i id="weekbar"></i></div>
+      </div>
+      <div class="controls">
+        <button id="btn-pause" type="button" class="ctl" disabled>⏸ 정지</button>
+        <span id="speeds" class="speeds" role="group" aria-label="배속">
+          <button type="button" class="ctl" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" class="ctl" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" class="ctl" data-speed="4" aria-pressed="false">4×</button>
+        </span>
+      </div>
+    </div>
+    <!-- M4-FB-006: 결행은 다른 결정과 별개인 핵심 행동이므로 오른쪽 하단 패널이 아니라 상단 바에 둔다. #execute 의 내용·동작은 그대로(배치만 이동) -->
+    <div class="row3 exec-row" id="exec-row" role="group" aria-label="결행">
+      <span class="exec-title">결행</span>
+      <div id="execute"></div>
+    </div>
+  </header>
+
+  <div id="proto-banner" class="proto-banner top" role="status" hidden></div>
+  <div id="save-banner" class="save-banner" role="status" aria-live="polite" hidden></div>
+  <main>
+    <div id="people-slot" hidden></div>
+    <!-- UQA10-R3: 수첩·세력기반·정치환경·조직역량은 본문과 분리된 좌측 측면 패널. 내용·ID(#notebook, #panels)는 그대로, 놓이는 자리만 바뀐다 -->
+    <aside id="left-panel" aria-label="수첩과 판세 패널">
+      <details id="nb-main-fold" class="panel lp-fold">
+        <summary id="nb-main-title">수첩</summary>
+        <!-- UQA10-R5: 수첩을 열면 본문 흐름 밖의 넓은 상위 레이어(.nb-sheet)로 펼친다. #notebook 의 내용·ID 는 그대로 -->
+        <div class="nb-sheet" id="nb-sheet">
+          <div class="nb-sheet-bar"><strong>수첩</strong><button type="button" class="nb-sheet-close" id="nb-main-close" aria-label="수첩 닫기">닫기</button></div>
+          <div id="notebook"></div>
+        </div>
+      </details>
+      <!-- UQA08-R5: 세력기반 · 정치환경 · 조직역량은 이 좌측 열 안에서 각각 따로 접고 펴는 독립 단추(제목줄)를 가진다. 내용·ID(#panels) 그대로 -->
+      <section id="pn-main-fold" class="panel lp-fold lp-panels" aria-label="세력기반 · 정치환경 · 조직역량">
+        <div id="panels"></div>
+      </section>
+    </aside>
+    <section id="stage" aria-live="polite"></section>
+    <aside id="side">
+      <section class="panel">
+        <h3>뉴스 피드 <span id="feed-count" class="badge"></span></h3>
+        <ul id="feed" class="feed"></ul>
+      </section>
+      <section class="panel">
+        <h3>영향력</h3>
+        <div id="influence"></div>
+      </section>
+    </aside>
+  </main>
+  <footer id="stage-footer" hidden><span id="stage-label"></span><span id="stage-note"></span></footer>
+  <pre id="debug" hidden></pre>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/data_g5.js"></script>
+  <script src="js/data_hif.js"></script>
+  <script src="js/data_r2.js"></script>
+  <script src="js/data_followup.js"></script>
+  <script src="js/result_contract.js"></script>
+  <script src="js/branch_xf.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/result_supply.js"></script>
+  <script src="js/persist.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/gameover_registry.js"></script>
+  <script src="js/illust.js"></script>
+  <!-- AUDIT-01 후속 R1: 「결행 전 형편」(읽기 전용) -->
+  <script src="js/readiness.js"></script>
+  <!-- S01-SIGNATURE-IMPACT-01 R1: 서명 필기·직인 연출(표시 전용) -->
+  <script src="js/sign_data.js"></script>
+  <script src="js/sign_fx.js"></script>
+  <script src="js/trilogy_transition.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/art_dom.js"></script>
+  <script src="audio/manifest.js"></script>
+  <script src="audio/sfx_pack.js"></script>
+  <script src="audio/s01_audio.js"></script>
+  <script src="audio/s01_audio_ui.js"></script>
+  <script src="audio/s01_audio_hooks.js"></script>
+  <script>S01AudioHooks.boot({ base: "audio/" });</script>
+  <script src="js/ingame_menu.js"></script>
+  <script>/* QA 전용 서사 시험 경로 로더: 로컬 호스트의 QA 이름 공간(?savens=) 과 ?qastory= 가 모두 있을 때만 불러온다. 일반 실행에서는 아무것도 내려받지 않는다 */
+  (function () { try { var P = new URLSearchParams(location.search); if (window.COUP && window.COUP.qa && P.getAll("savens").length === 1 && P.getAll("qastory").length === 1 && P.get("qastory") === "GO-B") { var s = document.createElement("script"); s.src = "js/qa_story.js"; document.body.appendChild(s); } } catch (e) {} })();</script>
+</body>
+</html>

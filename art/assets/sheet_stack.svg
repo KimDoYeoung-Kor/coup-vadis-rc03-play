@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <defs><clipPath id="out"><path d="M50.5 -1H61V61H-1V50.5H50.5Z"/></clipPath></defs>
+  <g clip-path="url(#out)">
+    <path d="M9.5 15.5H59.5V59.5H9.5Z" fill="#e8e0cb" stroke="#b6a57f"/>
+    <path d="M4.5 6.5H54.5V54.5H4.5Z" fill="#f1ebdc" stroke="#c7b896"/>
+    <path d="M8 53.5H53.5V8" fill="none" stroke="#f8f4ea"/>
+  </g>
+  <path d="M0.5 0.5H50.5V50.5H0.5Z" fill="none" stroke="#c6b998"/>
+  <path d="M1.5 49.5H49.5V1.5" fill="none" stroke="#e9e0cb"/>
+</svg>

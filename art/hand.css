@@ -1,0 +1,140 @@
+/* S01-HANDWRITING-01 → S01-ART-PRESENTATION-02 — 펜·붓으로 직접 쓴 기록물만 필기체로.
+   art.css 위에 얹는 층(index.html 에서 art.css·illust.css 다음). 게임 DOM·동작·원고·저장 불변.
+   글꼴: S01 Hand Brush = 동해 독도체(East Sea Dokdo, YoonDesign, SIL OFL 1.1)의 게임 전용 서브셋(이름 변경본). 고지: art/fonts/FONT_NOTICE.md, OFL.txt
+   교체 사유: 이전 나눔손글씨 펜은 둥글고 가벼워 귀여운 인상 → 굵고 각진 붓펜 획의 장년 필체로 바꿔 장중한 기록물 느낌을 낸다.
+   잉크도 푸른 볼펜색에서 검푸른 먹빛으로 낮추고, 제목은 짙은 주묵(朱墨)으로.
+   적용: 수첩(펼친 수첩·사람들·수첩 쪽 카드) · 편지 본문과 서명 · 명령서 서명 이름 · 수첩의 마지막 장에 적은 글 · 포스트잇 이름 · 수첩 표지 라벨
+   유지(일반 서체): 서술·대사·선택지·신문·전보·내부보고·명령문·패널·숫자·안내 문구
+   굵기는 400 고정(가짜 굵기 금지). 글꼴에 없는 글자(「」·— 등)는 다음 글꼴(명조)로 넘어간다. 글꼴을 못 받으면 전체가 기존 명조로 보인다. */
+@font-face{font-family:"S01 Hand Brush";src:url(fonts/S01HandBrush-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{--hand:"S01 Hand Brush",var(--serif);--pen-ink:#1b2231;--pen-red:#7a2a1f;--pen-faded:#575a66}
+
+/* 공통: 필기 구역은 굵기 합성을 끈다 */
+#notebook,.nb-people,.nb-page,.letter,.hw-sign,.hw-note,.char-card .char-name,.nb-label,.nb-sheet-bar strong{font-synthesis:none}
+
+/* ① 펼친 수첩 — 30px 괘선 위에 쓴 펜 글씨. 제목은 붉은 펜 */
+#nb-main-fold .nb-sheet #notebook,#people-slot .nb-sheet .nb-people{font-family:var(--hand);color:var(--pen-ink)}
+#nb-main-fold .nb-sheet #notebook p,#nb-main-fold .nb-sheet #notebook li,#people-slot .nb-sheet .nb-people li{font-size:22px;letter-spacing:.01em}
+#nb-main-fold .nb-sheet #notebook h4{font:400 25px/var(--nb-lh) var(--hand);letter-spacing:.06em;color:var(--pen-red)}
+#people-slot .nb-sheet .nb-people b{font-weight:400;color:var(--pen-red)}
+#nb-main-fold .nb-sheet #notebook .nb-past,#nb-main-fold .nb-sheet #notebook .nb-past-h,#nb-main-fold .nb-sheet #notebook .nb-past li{color:var(--pen-faded)!important}
+#nb-main-fold .nb-sheet #notebook .empty{font-family:var(--serif);font-size:15.5px;color:var(--muted)}
+#notebook .char-link,.nb-people .char-link,.nb-page .char-link,.letter .char-link{text-decoration-color:rgba(27,34,49,.4)}
+
+/* ② 수첩 쪽 카드(본문 카드 안의 수첩 쪽) */
+.nb-page .nb-block{font-family:var(--hand);color:var(--pen-ink)}
+.nb-page .nb-block h4{font:400 25px/1.3 var(--hand);letter-spacing:.06em;color:var(--pen-red)!important;margin:0 0 2px}
+.nb-page .nb-block p{font-size:22px;line-height:1.6;color:var(--pen-ink)}
+
+/* ③ 편지 — 본문과 서명 모두 손으로 쓴 글 */
+.letter{font-family:var(--hand);color:var(--pen-ink);padding:14px 20px 12px}
+.card .letter p,.letter p{font-size:22px;line-height:1.65;color:var(--pen-ink);letter-spacing:.01em}
+.letter p:first-child{margin-bottom:10px}
+.letter .sign{font-size:27px;text-align:right;color:var(--pen-ink);margin-top:10px}
+
+/* ④ 명령서 서명 — 이름만 서명처럼(앞의 「서명:」은 인쇄 글씨 그대로) */
+.hw-sign-line{display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap}
+.hw-sign{display:inline-block;font:400 38px/1.15 var(--hand);color:var(--pen-ink);transform:rotate(-2.5deg);transform-origin:0 80%;
+  padding:0 .35em 2px .1em;border-bottom:1.5px solid rgba(27,34,49,.6);letter-spacing:.01em}
+.hw-sign .char-link,.hw-sign .char-link:hover,.hw-sign .char-link:focus-visible{color:inherit;text-decoration:none}      /* 서명 아래 줄이 이미 있으므로 링크 밑줄은 겹치지 않게(누르면 인물 카드는 그대로 열린다) */
+.hw-ink{display:inline-block}
+/* 서명 전: 서명란(밑줄)만 보이고 이름은 가려 둔다(자리 너비는 이름만큼). 서명하는 순간 왼쪽부터 써 넣는다 */
+.hw-sign.is-blank .hw-ink{clip-path:inset(-30% 100% -30% 0);pointer-events:none}
+/* S01-SIGNATURE-IMPACT-01 R1: 가로로 걷어 내던 연출을 획순 필기로 바꿨다. 쓰는 동안에는 글꼴 글자를 숨기고, 같은 윤곽을 획 모양 구멍으로 하나씩 연다(js/sign_fx.js) */
+.hw-sign{position:relative}
+.hw-sign.is-writing .hw-ink{clip-path:none;opacity:0}
+.sign-ink-svg{position:absolute;left:.1em;top:.075em;width:2.709em;height:1em;overflow:visible;fill:currentColor;pointer-events:none}
+.sign-stroke{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0;animation:sign-stroke linear both}
+@keyframes sign-stroke{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+
+/* ⑤ 수첩의 마지막 장 — 적어 둔 글(「」 안)만 */
+.hw-note{font:400 1.42em/1 var(--hand);color:var(--pen-ink);letter-spacing:.01em;padding:0 .08em}
+
+/* ⑥ 포스트잇 — 이름은 굵은 펜으로 적은 것처럼 */
+.char-card .char-name{font:400 31px/1.2 var(--hand);color:var(--postit-ink);letter-spacing:.01em}
+
+/* ⑦ 수첩 표지 라벨 · 펼친 수첩 머리 */
+#nb-main-fold .nb-label{font:400 22px/1 var(--hand);letter-spacing:.16em;color:var(--pen-ink);padding:7px 12px 6px 15px}
+.nb-sheet-bar strong{font:400 26px/1.2 var(--hand);letter-spacing:.18em;color:var(--nb-cover)}
+
+@media (max-width:699px){
+  #nb-main-fold .nb-sheet #notebook p,#nb-main-fold .nb-sheet #notebook li,#people-slot .nb-sheet .nb-people li{font-size:21px}
+  .card .letter p,.letter p,.nb-page .nb-block p{font-size:21px}
+  .letter{padding:12px 14px 10px}
+  .hw-sign{font-size:34px}
+}
+
+/* S01-ART-PRESENTATION-02 R2 — 수첩 가독성
+   붓펜(S01 Hand Brush)은 굵고 각져 긴 문장을 22px로 줄줄이 쓰면 획이 뭉쳐 읽기 어렵다.
+   → 수첩의 '머리'(쪽 제목·사람 이름·표지 라벨·수첩 머리)는 붓펜 그대로, 긴 기록 본문(p·li)은
+     손으로 또박또박 눌러 쓴 듯한 바탕체 고운바탕(Gowun Batang, SIL OFL 1.1, Google Fonts)으로 바꾼다.
+   · 글자 17px / 괘선 30px(행간 약 1.76) — 한 줄에 한 행, 괘선 격자 유지
+   · 먹빛 잉크색 유지, 자간 0(붓펜용 .01em 해제), 지난 기록은 흐린 잉크
+   편지·서명·포스트잇 이름·마지막 장 메모는 바꾸지 않는다(사용자 만족 항목). */
+:root{--nb-text:"Gowun Batang",var(--serif)}
+#nb-main-fold .nb-sheet #notebook p,#nb-main-fold .nb-sheet #notebook li,#people-slot .nb-sheet .nb-people li,.nb-page .nb-block p{
+  font-family:var(--nb-text);font-size:17px;font-weight:400;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;color:var(--pen-ink)}
+.nb-page .nb-block p{line-height:1.8}
+#people-slot .nb-sheet .nb-people b,#nb-main-fold .nb-sheet #notebook b,#nb-main-fold .nb-sheet #notebook strong{font-family:var(--hand);font-size:1.3em;font-weight:400;letter-spacing:.02em;color:var(--pen-red)}
+#nb-main-fold .nb-sheet #notebook .nb-past li,#nb-main-fold .nb-sheet #notebook p.nb-past{color:var(--pen-faded)!important}
+@media (max-width:699px){
+  #nb-main-fold .nb-sheet #notebook p,#nb-main-fold .nb-sheet #notebook li,#people-slot .nb-sheet .nb-people li,.nb-page .nb-block p{font-size:16.5px}
+}
+
+/* ⑧ S01-SIGNATURE-IMPACT-01 R1 — 서명란 · 결행 서명 · 직인 (표시 전용. 게임 글자·판정 불변)
+   서명 = 발렉이 자기 이름을 거는 일(먹빛 필기) / 직인 = 조직이 발렉을 움직이는 일(붉은 도장). 색과 소리를 섞지 않는다. */
+.memo.order .hw-sign{font-size:58px;line-height:1.1}
+.memo.order .hw-sign-line{margin-top:14px}
+.memo.order .hw-sign.is-writing,.memo.order .hw-sign.is-signed{border-bottom-color:rgba(27,34,49,.85)}
+
+/* 결행 서명 순간: 서류만 남기고 둘레를 어둡게 */
+.sign-veil{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .45s ease}
+.sign-veil.is-on{opacity:1}
+.sign-veil.is-off{opacity:0;pointer-events:none;transition-duration:.4s}
+.sign-veil>i{position:absolute;border-radius:4px;box-shadow:0 0 0 200vmax rgba(8,9,12,.8),0 0 46px 10px rgba(8,9,12,.75)}
+
+/* 서명 단추: 확정 단추와 다른 서류 결(이름은 그대로) */
+button[data-choice="SIGN"]{border-bottom:3px double currentColor}
+
+/* 이름이 서류에 남는 선택의 서명란 */
+.sign-slip{margin:10px 0 14px;padding:10px 14px 12px;background:#efe7d3;color:var(--pen-ink);border:1px solid rgba(60,45,25,.35);border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.22);max-width:24em}
+.card .sign-slip p,.sign-slip p{margin:0;color:var(--pen-ink)}
+.sign-slip .slip-head{display:flex;flex-wrap:wrap;gap:2px 10px;font:14px/1.5 var(--serif);padding-bottom:5px;border-bottom:1px solid rgba(60,45,25,.28)}
+.sign-slip .slip-ord{color:var(--pen-red);font-weight:700}
+.sign-slip .hw-sign-line{justify-content:flex-end;font:15px/1.4 var(--serif);padding-top:6px}
+.sign-slip .hw-sign{font-size:40px;min-width:3.15em;min-height:1.22em}
+.act-q .sign-slip{margin:14px auto 2px}
+.sign-slip.sign-coda{background:none;border:0;box-shadow:none;max-width:none;padding:8px 0 0;margin:18px 0 6px}
+.sign-coda .hw-sign{font-size:44px}
+
+/* 결말 「빈 결재란」: 채워 온 칸들과 비어 있는 한 칸 */
+.sign-ledger{display:flex;margin:12px 0 18px;border:1px solid rgba(60,45,25,.45);max-width:30em}
+.lg-cell{flex:1 1 0;min-width:0;height:46px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(60,45,25,.3);overflow:hidden}
+.lg-cell:first-child{border-left:0}
+.lg-cell i{font:400 17px/1 var(--hand);font-synthesis:none;color:var(--pen-ink);white-space:nowrap}
+.lg-cell i::before{content:attr(data-ink)}
+.lg-1 i{opacity:.42;transform:rotate(-3deg)}.lg-2 i{opacity:.52;transform:rotate(1deg) translateY(2px)}.lg-3 i{opacity:.62;transform:rotate(-5deg)}
+.lg-4 i{opacity:.74;transform:rotate(-1deg) translateY(-2px)}.lg-5 i{opacity:.88;transform:rotate(-4deg)}
+.lg-blank{flex-grow:1.35;box-shadow:inset 0 0 0 1.5px rgba(122,42,31,.55)}
+
+/* 직인 */
+.memo.has-seal{position:relative;padding-right:112px;min-height:104px}
+.doc-seal{position:absolute;right:14px;bottom:10px;width:84px;height:84px;color:#a3271c;transform:rotate(-9deg);opacity:0;mix-blend-mode:multiply;pointer-events:none}
+.doc-seal svg{display:block;width:100%;height:100%;overflow:visible}
+.doc-seal.is-set{opacity:.86}
+.doc-seal.is-press{animation:seal-press .52s cubic-bezier(.3,0,.2,1) both}
+@keyframes seal-press{0%{opacity:0;transform:rotate(-15deg) scale(1.9)}18%{opacity:.5}29%{opacity:1;transform:rotate(-9deg) scale(.95)}48%{opacity:.95;transform:rotate(-9deg) scale(1.02)}100%{opacity:.86;transform:rotate(-9deg) scale(1)}}
+.memo.is-hit{animation:memo-hit .2s ease-out}
+@keyframes memo-hit{0%{transform:none}35%{transform:translateY(2px)}100%{transform:none}}
+
+@media (max-width:699px){
+  .memo.order .hw-sign{font-size:46px}
+  .sign-slip .hw-sign{font-size:36px}
+  .sign-coda .hw-sign{font-size:40px}
+  .memo.has-seal{padding-right:84px;min-height:84px}
+  .doc-seal{width:66px;height:66px;right:9px;bottom:9px}
+  .lg-cell{height:38px}.lg-cell i{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sign-veil{transition:none}.doc-seal.is-press,.memo.is-hit,.sign-stroke{animation:none}
+}

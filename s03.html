@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko" class="s03">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>쿠오바디스 — 여섯 시간의 서명</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="art/illust.css">
+  <link rel="stylesheet" href="art/dialogue.css">
+  <link rel="stylesheet" href="audio/s01_audio_ui.css">
+  <link rel="stylesheet" href="css/s03_theme.css">
+  <link rel="stylesheet" href="css/s03_sign.css">
+  <link rel="stylesheet" href="css/ingame_menu.css">
+  <link rel="stylesheet" href="css/trilogy_transition.css">
+</head>
+<body class="scenario-s03">
+  <header id="topbar">
+    <div class="row1">
+      <span class="brand"><span class="brand-ku">쿠</span>오바디스</span>
+          <span id="top-influence" class="top-inf" title="영향력">영향력 <strong id="top-inf-value">—</strong></span>
+      <span class="row1-btns">
+        <button id="btn-prologue" class="mini mini-prologue" type="button" hidden aria-label="프롤로그 다시 보기">← 프롤로그<span class="mini-more"> 다시 보기</span></button>
+        <button id="btn-newgame" class="mini" type="button">새 게임</button>
+      </span>
+    </div>
+    <div class="row2">
+      <div class="timebox">
+        <strong id="clock">시작 전</strong>
+        <span id="clock-state" class="state">시작 전</span>
+        <div class="weekbar"><i id="weekbar"></i></div>
+      </div>
+      <div class="controls">
+        <button id="btn-pause" type="button" class="ctl" disabled>⏸ 정지</button>
+        <span id="speeds" class="speeds" role="group" aria-label="배속">
+          <button type="button" class="ctl" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" class="ctl" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" class="ctl" data-speed="4" aria-pressed="false">4×</button>
+        </span>
+      </div>
+    </div>
+      <div class="row3 exec-row" id="exec-row" role="group" aria-label="결행">
+      <span class="exec-title">결행</span>
+      <div id="execute"></div>
+    </div>
+  </header>
+
+  <div id="proto-banner" class="proto-banner top" role="status" hidden></div>
+  <div id="save-banner" class="save-banner" role="status" aria-live="polite" hidden></div>
+  <main>
+    <div id="people-slot" hidden></div>
+      <aside id="left-panel" aria-label="수첩과 판세 패널">
+      <details id="nb-main-fold" class="panel lp-fold">
+        <summary id="nb-main-title">수첩</summary>
+              <div class="nb-sheet" id="nb-sheet">
+          <div class="nb-sheet-bar"><strong>수첩</strong><button type="button" class="nb-sheet-close" id="nb-main-close" aria-label="수첩 닫기">닫기</button></div>
+          <div id="notebook"></div>
+        </div>
+      </details>
+          <section id="pn-main-fold" class="panel lp-fold lp-panels" aria-label="관저와 내각 · 군부와 치안 · 정치와 여론">
+        <div id="panels"></div>
+      </section>
+    </aside>
+    <section id="stage" aria-live="polite"></section>
+    <aside id="side">
+      <section class="panel">
+        <h3>뉴스 피드 <span id="feed-count" class="badge"></span></h3>
+        <ul id="feed" class="feed"></ul>
+      </section>
+      <section class="panel">
+        <h3>영향력</h3>
+        <div id="influence"></div>
+      </section>
+    </aside>
+  </main>
+  <footer id="stage-footer" hidden><span id="stage-label"></span><span id="stage-note"></span></footer>
+  <pre id="debug" hidden></pre>
+
+  <script>window.COUP_SCENARIO_ID = "s03";</script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/data_g5.js"></script>
+  <script src="js/data_hif.js"></script>
+  <script src="js/data_r2.js"></script>
+  <script src="js/data_followup.js"></script>
+  <script src="js/result_contract.js"></script>
+  <script src="js/branch_xf.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/result_supply.js"></script>
+  <script src="js/persist.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/s03/cards.js"></script>
+  <script src="js/s03/characters.js"></script>
+  <script src="js/s03/scenario.js"></script>
+  <script src="js/s03/art.js"></script>
+  <script src="js/s03/presentation.js"></script>
+  <script src="js/gameover_registry.js"></script>
+  <script src="js/illust.js"></script>
+  <script src="js/readiness.js"></script>
+  <script src="js/s03/sign_data.js"></script>
+  <script src="js/sign_fx.js"></script>
+  <script src="js/trilogy_transition.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/art_dom.js"></script>
+  <script src="audio/manifest.js"></script>
+  <script src="audio/sfx_pack.js"></script>
+  <script src="js/s03/sound_assets.js"></script>
+  <script src="js/s03/audio.js"></script>
+  <script src="js/s03/credits.js"></script>
+  <script src="audio/s01_audio.js"></script>
+  <script src="audio/s01_audio_ui.js"></script>
+  <script src="audio/s01_audio_hooks.js"></script>
+  <script>// 슬롯에 실제 음원이 등록된 뒤에만 재생한다.
+    if (COUP_S03_AUDIO_MANIFEST.bgm.some(id => S01_AUDIO_MANIFEST.assets[id])) {
+      S01AudioHooks.boot({ base: "audio/" });
+    }
+  </script>
+  <script src="js/s03/skin.js"></script>
+  <script src="js/ingame_menu.js"></script>
+</body>
+</html>

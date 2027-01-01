@@ -1,0 +1,114 @@
+/* S01-SOUND-01 「음향 설정」·「음향 크레딧」 — D2 ProMax R2 F1 물성 계승(마닐라 간지 + 본문 내지)
+   게임 안에서는 art.css 변수를 따르고, 단독 시험 페이지에서는 같은 값의 대체값을 쓴다. */
+.s01snd-btn,.s01snd-dlg{
+  --s-paper:var(--paper,#fbf8f0);--s-ink:var(--ink,#252922);--s-ink-soft:var(--ink-soft,#3c4036);--s-muted:var(--muted,#575c50);
+  --s-rule:var(--rule,#cfc4ae);--s-olive:var(--olive,#536248);--s-olive-ink:var(--olive-ink,#3f4b36);--s-link:var(--link,#315579);
+  --s-manila:var(--folder,#d9c8a1);--s-tab:var(--tab-front,#cdb98d);--s-desk-ink:var(--desk-ink,#efe6d2);
+  --s-serif:var(--serif,"Noto Serif KR","Batang",serif);--s-sans:var(--sans,"Noto Sans KR","Malgun Gothic",sans-serif);
+  --s-tx-paper:url(../art/assets/paper_fiber_256.webp);--s-tx-manila:url(../art/assets/manila_fiber_256.webp);
+}
+/* ── 상단 「음향」 버튼: 기존 .mini(가죽빛) 줄에 맞춘 아이콘 단추 ── */
+.s01snd-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:36px;min-height:34px;padding:4px 9px;
+  font:500 13px/1.2 var(--s-sans);color:var(--s-desk-ink);background:#4a453c;border:1px solid #6b6455;border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;flex:none}
+.s01snd-btn:hover{background:#575146}
+.s01snd-btn:focus-visible{outline:2px solid #e9d9a8;outline-offset:2px}
+.s01snd-btn.is-muted{color:#cbbfa6}
+.s01snd-btn-ico{display:inline-flex;line-height:0}
+@media (max-width:699px){
+  .s01snd-btn{min-width:44px;min-height:44px;padding:4px 8px}
+  .s01snd-btn-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* ── 공통 다이얼로그(간지 카드) ── */
+.s01snd-dlg{position:fixed;inset:auto;margin:0;padding:0;border:0;background:transparent;color:var(--s-ink);
+  width:min(372px,calc(100vw - 16px));max-height:calc(100vh - 24px);overflow:visible;font:400 15px/1.55 var(--s-sans)}
+.s01snd-dlg:not(.is-sheet):not(.s01snd-credits){top:64px;right:16px}
+.s01snd-dlg::backdrop{background:rgba(20,17,12,.28)}
+.s01snd-dlg.is-sheet,.s01snd-credits{left:50%;top:50%;transform:translate(-50%,-50%)}
+.s01snd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;
+  margin:0 0 -1px;padding:8px 6px 6px 16px;width:max-content;max-width:100%;min-width:62%;
+  background:var(--s-tx-manila),var(--s-tab);border:1px solid #9c8659;border-bottom:0;border-radius:7px 7px 0 0}
+.s01snd-title{margin:0;font:700 17px/1.3 var(--s-serif);letter-spacing:.04em;color:var(--s-ink)}
+.s01snd-x{min-width:36px;min-height:36px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--s-ink);
+  font:500 16px/1 var(--s-sans);cursor:pointer}
+.s01snd-x:hover{background:rgba(255,255,255,.35);border-color:#9c8659}
+.s01snd-body,.s01snd-cbody{background:var(--s-tx-paper),var(--s-paper);border:1px solid #9c8659;border-radius:0 5px 5px 5px;
+  padding:12px 16px 14px;box-shadow:0 10px 24px -6px rgba(30,20,5,.45),0 2px 0 #b9a77e}
+.s01snd-desc{margin:0 0 10px;font-size:13.5px;color:var(--s-muted)}
+.s01snd-dlg :focus-visible{outline:2px solid var(--s-link);outline-offset:2px}
+
+/* 전체 음소거 토글 */
+.s01snd-master{padding:0 0 10px;margin:0 0 8px;border-bottom:1px dashed #b5a47e}
+.s01snd-mute{width:100%;min-height:40px;border:1px solid #8c7a58;border-radius:4px;background:var(--s-tx-paper),#fffdf6;color:var(--s-ink);
+  font:600 15px/1.2 var(--s-sans);cursor:pointer;box-shadow:0 2px 0 #a8936a}
+.s01snd-mute[aria-pressed="true"]{background:#7a3e14;border-color:#5f3208;color:#fff;box-shadow:inset 0 2px 2px rgba(0,0,0,.25)}
+
+/* 음량 행: 이름 · 켜기 · 슬라이더+수치 */
+.s01snd-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab onoff" "sl sl";align-items:center;gap:2px 10px;padding:7px 0 9px;border-bottom:1px solid #e3d8c0}
+.s01snd-lab{grid-area:lab;font:600 15px/1.35 var(--s-serif);color:var(--s-ink)}
+.s01snd-onoff,.s01snd-onoff-sp{grid-area:onoff}
+.s01snd-onoff{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;font-size:14px;color:var(--s-ink-soft);cursor:pointer}
+.s01snd-chk{width:20px;height:20px;margin:0;accent-color:var(--s-olive);cursor:pointer}
+.s01snd-slider{grid-area:sl;display:flex;align-items:center;gap:10px}
+.s01snd-val{min-width:3.2em;text-align:right;font:600 14px/1 var(--s-sans);font-variant-numeric:tabular-nums;color:var(--s-ink)}
+.s01snd-range{flex:1;min-width:0;height:32px;margin:0;background:transparent;accent-color:var(--s-olive);cursor:pointer;-webkit-appearance:none;appearance:none}
+.s01snd-range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(#cdbf9c,#e6dcc4);border:1px solid #8f7a52}
+.s01snd-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:3px;background:var(--s-olive);border:1px solid var(--s-olive-ink);box-shadow:0 1px 0 #2c3526}
+.s01snd-range::-moz-range-track{height:6px;border-radius:3px;background:#dccfaf;border:1px solid #8f7a52}
+.s01snd-range::-moz-range-progress{height:6px;background:#8a9a73;border-radius:3px}
+.s01snd-range::-moz-range-thumb{width:20px;height:20px;border-radius:3px;background:var(--s-olive);border:1px solid var(--s-olive-ink)}
+.s01snd-row.is-off .s01snd-lab,.s01snd-row.is-off .s01snd-val{color:#6b6e63}
+.s01snd-row.is-off .s01snd-range{opacity:.55}
+
+.s01snd-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:12px}
+.s01snd-reset{min-height:40px;padding:6px 14px;border:1px solid #8c7a58;border-radius:4px;background:var(--s-tx-paper),#fffdf6;color:var(--s-ink);
+  font:500 14px/1.2 var(--s-sans);cursor:pointer;box-shadow:0 2px 0 #a8936a}
+.s01snd-link{min-height:40px;padding:6px 4px;border:0;background:transparent;color:var(--s-link);font:500 14px/1.2 var(--s-sans);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.s01snd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── 음향 크레딧 ── */
+.s01snd-credits{width:min(720px,calc(100vw - 16px))}
+.s01snd-cbody{max-height:min(72vh,640px);overflow:auto;padding:14px 18px 16px}
+.s01snd-ch{margin:12px 0 4px;font:700 15px/1.4 var(--s-serif);color:var(--s-ink)}
+.s01snd-ch:first-child{margin-top:0}
+.s01snd-cl{margin:0 0 4px;font-size:14px;line-height:1.6;color:var(--s-ink-soft);word-break:keep-all}
+.s01snd-curl{word-break:break-all;color:var(--s-link)}
+.s01snd-ctab{width:100%;margin-top:12px;border-collapse:collapse;font-size:13px;line-height:1.45}
+.s01snd-ctab caption{text-align:left;font:700 14px/1.4 var(--s-serif);padding:6px 0;color:var(--s-ink)}
+.s01snd-ctab th,.s01snd-ctab td{padding:5px 6px;border-bottom:1px solid #e0d5bb;text-align:left;vertical-align:top;color:var(--s-ink-soft);word-break:keep-all}
+.s01snd-ctab thead th{font-weight:700;color:var(--s-ink);border-bottom:1px solid #9c8659;background:rgba(217,200,161,.35)}
+.s01snd-cname{display:block;font-weight:600;color:var(--s-ink)}
+@media (max-width:599px){
+  .s01snd-ctab thead{display:none}
+  .s01snd-ctab tr{display:block;padding:6px 0;border-bottom:1px solid #e0d5bb}
+  .s01snd-ctab th,.s01snd-ctab td{display:block;border:0;padding:1px 0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .s01snd-dlg[open]{animation:s01snd-in .16s ease-out}
+  @keyframes s01snd-in{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+}
+
+/* 작은 화면·터치: 본문 세로 스크롤 + 44px 조작 영역 (R0 검증 보정) */
+.s01snd-body{box-sizing:border-box;max-height:calc(100vh - 92px);overflow:auto;overscroll-behavior:contain}
+@supports (height:100dvh){.s01snd-body{max-height:calc(100dvh - 92px)}.s01snd-cbody{max-height:min(72dvh,640px)}}
+@media (max-width:699px),(pointer:coarse){
+  .s01snd-x{min-width:44px;min-height:44px}
+  .s01snd-mute,.s01snd-reset,.s01snd-link{min-height:44px}
+  .s01snd-onoff{min-height:44px;padding:0 6px}
+  .s01snd-chk{width:22px;height:22px}
+  .s01snd-range{height:44px}
+}
+
+/* 좁은 화면(≤699px): 상단 바에 44px 빈자리가 없으므로(390px 진행 중 row1 이 꽉 참) 같은 단추를 화면 왼쪽 아래에 띄운다.
+   흐름에서 빠지므로 상단 바 높이는 본선과 같다. 게임 겹창(z 15~40)보다 아래(z 12)라 문서를 읽는 동안에는 가려진다. */
+@media (max-width:699px){
+  #topbar .s01snd-btn{position:fixed;z-index:12;left:max(10px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));
+    min-width:44px;min-height:44px;border-radius:6px;box-shadow:0 3px 0 #2c2820,0 6px 14px -4px rgba(0,0,0,.55);opacity:.94}
+}
+
+/* S01-SOUND-USER-QA-01 R1: 슬라이더 없는 켜기/끄기 줄(시계 소리·선택 암시음) */
+.s01snd-flag{grid-template-areas:"lab onoff" "note note"}
+.s01snd-note{grid-area:note;font-size:12.5px;line-height:1.45;color:var(--s-ink-soft)}
+.s01snd-flag.is-off .s01snd-lab{color:#6b6e63}

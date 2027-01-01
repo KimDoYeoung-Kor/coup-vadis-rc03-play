@@ -1,0 +1,590 @@
+/* 쿠오바디스(COUP VADIS) S01~S03 공통 인게임 메뉴 · 글자 크기 · 결행 미저장 안내
+ * P-3 · R-2 통합: 외부 부유 음량 버튼을 숨기고 상단 바 공통 「메뉴」 버튼으로 대체한다.
+ * 기존 음량 UI(.s01snd-body)의 채널·항목·설정·저장 방식·제어 로직은 무수정으로 호스팅한다. */
+
+/* ── 기존 외부 음량 트리거 버튼 숨김(모바일 좌하단 고정 가림 완전 해소) ── */
+#topbar .s01snd-btn,
+body #topbar .s01snd-btn {
+  display: none !important;
+}
+
+/* ── 상단 바 공통 「메뉴」 진입 버튼 ── */
+#topbar .igm-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+}
+#topbar .igm-trigger-ico {
+  display: inline-flex;
+  line-height: 0;
+}
+@media (max-width: 699px) {
+  #topbar .row1 {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    align-items: center;
+  }
+  #topbar .row1-btns {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+  }
+  #topbar .igm-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 9px;
+  }
+}
+@media (max-width: 479px) {
+  #topbar .row1 {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+  #topbar .row1-btns {
+    margin-left: auto;
+    padding-right: 2px;
+  }
+  #topbar .igm-trigger {
+    padding: 4px 8px;
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 359px) {
+  #topbar .igm-trigger {
+    padding: 4px 6px;
+    gap: 3px;
+    font-size: 11.5px;
+  }
+}
+/* S03 상단 바 정합 */
+html.s03 #topbar .igm-trigger {
+  min-height: 30px;
+  padding: 4px 11px;
+  font: 500 13px/1.2 var(--f-ui, sans-serif);
+  color: var(--ci, #e8edf4);
+  background: var(--c2, #26303d);
+  border: 0;
+  border-radius: 7px;
+}
+html.s03 #topbar .igm-trigger:hover {
+  background: var(--c3, #313d4d);
+}
+@media (max-width: 699px) {
+  html.s03 #topbar .igm-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 9px;
+    background: none;
+    font-size: 12.5px;
+  }
+}
+
+/* ── R-1: 결행 확인 화면 정적 미저장 안내 1줄 ── */
+.declare-nosave-note {
+  margin: 12px 0 4px !important;
+  padding: 8px 12px;
+  border-left: 3px solid var(--alert, #8a4b14);
+  background: rgba(138, 75, 20, 0.08);
+  color: var(--ink-soft, #3c4036);
+  font-size: 13.5px;
+  line-height: 1.55;
+  border-radius: 2px;
+}
+html.s03 .declare-nosave-note {
+  border-left-color: var(--rd, #ff6b60);
+  background: rgba(255, 107, 96, 0.1);
+  color: var(--ci, #dce3ec);
+}
+
+/* ── 인게임 메뉴 모달 (S01 기본 톤 + S02/S03 변수 오버라이드) ── */
+.igm-overlay {
+  --igm-bg: var(--paper, #fbf8f0);
+  --igm-surface: #f3ede0;
+  --igm-head: var(--tab-front, #cdb98d);
+  --igm-head-fg: var(--ink, #252922);
+  --igm-fg: var(--ink, #252922);
+  --igm-fg-soft: var(--ink-soft, #3c4036);
+  --igm-muted: var(--muted, #575c50);
+  --igm-border: #9c8659;
+  --igm-rule: #dfd4ba;
+  --igm-accent: var(--olive, #536248);
+  --igm-accent-fg: #fbf8f0;
+  --igm-danger: #8b2e22;
+  --igm-danger-bg: rgba(139, 46, 34, 0.08);
+  --igm-ok: #335c36;
+  --igm-font-ui: var(--sans, "Noto Sans KR", "Malgun Gothic", sans-serif);
+  --igm-font-title: var(--serif, "Noto Serif KR", "Batang", serif);
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(16, 14, 10, 0.64);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+html.s02 .igm-overlay {
+  --igm-bg: var(--leaf, #f8f1df);
+  --igm-surface: #efe5cd;
+  --igm-head: #5a3522;
+  --igm-head-fg: #f3cf8e;
+  --igm-fg: var(--ink, #171c1f);
+  --igm-fg-soft: var(--ink-soft, #394348);
+  --igm-muted: var(--muted, #566268);
+  --igm-border: #b9a680;
+  --igm-rule: #d9ccb0;
+  --igm-accent: #5a3522;
+  --igm-accent-fg: #fbf3e4;
+  --igm-danger: #a42c1c;
+  --igm-danger-bg: rgba(164, 44, 28, 0.09);
+  --igm-ok: #2e593d;
+  --igm-font-ui: var(--gothic, "Malgun Gothic", sans-serif);
+  --igm-font-title: var(--gothic, "Malgun Gothic", sans-serif);
+}
+html.s03 .igm-overlay {
+  --igm-bg: #161c24;
+  --igm-surface: #1e2631;
+  --igm-head: #11161d;
+  --igm-head-fg: #f0f3f7;
+  --igm-fg: #e8edf4;
+  --igm-fg-soft: #c7d1df;
+  --igm-muted: #9aa6b8;
+  --igm-border: rgba(255, 255, 255, 0.16);
+  --igm-rule: rgba(255, 255, 255, 0.1);
+  --igm-accent: #d94c42;
+  --igm-accent-fg: #ffffff;
+  --igm-danger: #ff736a;
+  --igm-danger-bg: rgba(255, 107, 96, 0.13);
+  --igm-ok: #6cd095;
+  --igm-font-ui: var(--f-ui, "IBM Plex Sans KR", "Noto Sans KR", sans-serif);
+  --igm-font-title: var(--f-ui, "IBM Plex Sans KR", "Noto Sans KR", sans-serif);
+}
+
+.igm-overlay[hidden] {
+  display: none !important;
+}
+.igm-card {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--igm-bg);
+  color: var(--igm-fg);
+  border: 1px solid var(--igm-border);
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+  font: 400 15px/1.5 var(--igm-font-ui);
+  box-sizing: border-box;
+}
+@supports (max-height: 100dvh) {
+  .igm-card {
+    max-height: calc(100dvh - 32px);
+  }
+}
+@media (max-width: 699px) {
+  .igm-overlay {
+    padding: 8px;
+    align-items: flex-start;
+  }
+  .igm-card {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    margin: auto 0;
+  }
+  @supports (max-height: 100dvh) {
+    .igm-card {
+      max-height: calc(100dvh - 16px);
+    }
+  }
+}
+
+.igm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 12px 18px;
+  background: var(--igm-head);
+  color: var(--igm-head-fg);
+  border-bottom: 1px solid var(--igm-border);
+  flex: none;
+}
+.igm-title {
+  margin: 0;
+  font: 700 18px/1.3 var(--igm-font-title);
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+.igm-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 600 18px/1 var(--igm-font-ui);
+  cursor: pointer;
+}
+.igm-close:hover,
+.igm-close:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: currentColor;
+}
+
+.igm-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.igm-body * {
+  box-sizing: border-box;
+}
+
+.igm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--igm-rule);
+}
+.igm-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.igm-sec-label {
+  margin: 0;
+  font: 700 13px/1.3 var(--igm-font-ui);
+  letter-spacing: 0.04em;
+  color: var(--igm-muted);
+}
+
+.igm-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--igm-border);
+  border-radius: 6px;
+  background: var(--igm-surface);
+  color: var(--igm-fg);
+  font: 600 15px/1.3 var(--igm-font-ui);
+  text-align: center;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.igm-btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+html.s03 .igm-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.igm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.igm-btn-primary {
+  background: var(--igm-accent);
+  border-color: var(--igm-accent);
+  color: var(--igm-accent-fg);
+  font-weight: 700;
+}
+.igm-btn-danger {
+  border-color: var(--igm-danger);
+  background: var(--igm-danger-bg);
+  color: var(--igm-danger);
+}
+.igm-btn-toggle {
+  justify-content: space-between;
+  text-align: left;
+}
+.igm-chev {
+  font-size: 12px;
+  transition: transform 0.16s ease;
+}
+.igm-btn-toggle[aria-expanded="true"] .igm-chev {
+  transform: rotate(180deg);
+}
+
+.igm-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 359px) {
+  .igm-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.igm-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--igm-muted);
+  word-break: keep-all;
+}
+.igm-status.is-ok {
+  color: var(--igm-ok);
+  font-weight: 600;
+}
+.igm-status.is-warn {
+  color: var(--igm-danger);
+}
+
+/* ── 불러오기 · 확인 인라인 서브 패널 ── */
+.igm-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--igm-border);
+  border-radius: 6px;
+  background: var(--igm-surface);
+}
+.igm-subpanel[hidden] {
+  display: none !important;
+}
+.igm-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--igm-rule);
+  border-radius: 5px;
+  background: var(--igm-bg);
+}
+.igm-slot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.igm-slot-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--igm-fg);
+}
+.igm-slot-meta {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--igm-muted);
+}
+.igm-confirm-box {
+  padding: 10px 12px;
+  border: 1px solid var(--igm-danger);
+  border-radius: 6px;
+  background: var(--igm-danger-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.igm-confirm-box[hidden] {
+  display: none !important;
+}
+.igm-confirm-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--igm-fg);
+  word-break: keep-all;
+}
+
+/* ── 기존 음량 UI(.s01snd-body) 호스팅 컨테이너 — 무수정 재사용 ── */
+.igm-audio-host {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.igm-audio-host .s01snd-body {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 2px 2px;
+  background: transparent;
+}
+html.s03 .igm-audio-host {
+  --s-paper: #161c24;
+  --s-ink: #e8edf4;
+  --s-ink-soft: #c7d1df;
+  --s-muted: #9aa6b8;
+  --s-rule: rgba(255, 255, 255, 0.14);
+  --s-olive: #d94c42;
+  --s-olive-ink: #a8332b;
+  --s-link: #7cb6ff;
+  --s-tx-paper: linear-gradient(transparent, transparent);
+}
+html.s03 .igm-audio-host .s01snd-body {
+  color: var(--igm-fg);
+}
+html.s03 .igm-audio-host .s01snd-row {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+html.s03 .igm-audio-host .s01snd-master {
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+html.s03 .igm-audio-host .s01snd-mute,
+html.s03 .igm-audio-host .s01snd-reset {
+  background: #232d3a;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f0f3f7;
+  box-shadow: none;
+}
+html.s03 .igm-audio-host .s01snd-mute[aria-pressed="true"] {
+  background: #b9362d;
+  border-color: #d94c42;
+  color: #fff;
+}
+html.s03 .igm-audio-host .s01snd-row.is-off .s01snd-lab,
+html.s03 .igm-audio-host .s01snd-row.is-off .s01snd-val,
+html.s03 .igm-audio-host .s01snd-flag.is-off .s01snd-lab {
+  color: #7d899b;
+}
+
+/* ── 글자 크기 · 언어 분할 버튼 ── */
+.igm-seg-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 380px) {
+  .igm-seg-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.igm-seg-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 1px solid var(--igm-border);
+  border-radius: 6px;
+  background: var(--igm-bg);
+  color: var(--igm-fg);
+  font: 500 13px/1.25 var(--igm-font-ui);
+  cursor: pointer;
+  text-align: center;
+}
+.igm-seg-btn[aria-pressed="true"] {
+  background: var(--igm-accent) !important;
+  border-color: var(--igm-accent) !important;
+  color: var(--igm-accent-fg) !important;
+  font-weight: 700;
+}
+.igm-seg-btn small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+/* ── 글자 크기 조절 배율 (기본 100%는 원형 무변경, 90% / 112% / 125%만 안전 스케일) ── */
+:root {
+  --coup-font-scale: 1;
+}
+html[data-font-scale="90"] #stage .card p,
+html[data-font-scale="112"] #stage .card p,
+html[data-font-scale="125"] #stage .card p,
+html[data-font-scale="90"] #stage .lead,
+html[data-font-scale="112"] #stage .lead,
+html[data-font-scale="125"] #stage .lead,
+html[data-font-scale="90"] #stage .note p,
+html[data-font-scale="112"] #stage .note p,
+html[data-font-scale="125"] #stage .note p,
+html[data-font-scale="90"] #stage .dialogue .line,
+html[data-font-scale="112"] #stage .dialogue .line,
+html[data-font-scale="125"] #stage .dialogue .line,
+html[data-font-scale="90"] #stage .dialogue .dlg-text,
+html[data-font-scale="112"] #stage .dialogue .dlg-text,
+html[data-font-scale="125"] #stage .dialogue .dlg-text,
+html[data-font-scale="90"] #stage .memo p,
+html[data-font-scale="112"] #stage .memo p,
+html[data-font-scale="125"] #stage .memo p,
+html[data-font-scale="90"] #stage .afterword p,
+html[data-font-scale="112"] #stage .afterword p,
+html[data-font-scale="125"] #stage .afterword p,
+html[data-font-scale="90"] #stage .go-text p,
+html[data-font-scale="112"] #stage .go-text p,
+html[data-font-scale="125"] #stage .go-text p,
+html[data-font-scale="90"] #stage .tutorial p,
+html[data-font-scale="112"] #stage .tutorial p,
+html[data-font-scale="125"] #stage .tutorial p,
+html[data-font-scale="90"] #stage .report-rows dd,
+html[data-font-scale="112"] #stage .report-rows dd,
+html[data-font-scale="125"] #stage .report-rows dd {
+  font-size: calc(16px * var(--coup-font-scale)) !important;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-font-scale="90"] #stage .ch-label,
+html[data-font-scale="112"] #stage .ch-label,
+html[data-font-scale="125"] #stage .ch-label {
+  font-size: calc(15.5px * var(--coup-font-scale)) !important;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html[data-font-scale="90"] #stage .ch-desc,
+html[data-font-scale="112"] #stage .ch-desc,
+html[data-font-scale="125"] #stage .ch-desc,
+html[data-font-scale="90"] #stage .ch-record,
+html[data-font-scale="112"] #stage .ch-record,
+html[data-font-scale="125"] #stage .ch-record,
+html[data-font-scale="90"] #stage .prompt,
+html[data-font-scale="112"] #stage .prompt,
+html[data-font-scale="125"] #stage .prompt {
+  font-size: calc(14px * var(--coup-font-scale)) !important;
+  overflow-wrap: anywhere;
+}
+html[data-font-scale="90"] #stage .letter p,
+html[data-font-scale="112"] #stage .letter p,
+html[data-font-scale="125"] #stage .letter p {
+  font-size: calc(20px * var(--coup-font-scale)) !important;
+  overflow-wrap: anywhere;
+}
+html[data-font-scale="90"] #feed .feed-item p,
+html[data-font-scale="112"] #feed .feed-item p,
+html[data-font-scale="125"] #feed .feed-item p {
+  font-size: calc(14px * var(--coup-font-scale)) !important;
+  overflow-wrap: anywhere;
+}
+html[data-font-scale="90"] #notebook p,
+html[data-font-scale="112"] #notebook p,
+html[data-font-scale="125"] #notebook p,
+html[data-font-scale="90"] #notebook li,
+html[data-font-scale="112"] #notebook li,
+html[data-font-scale="125"] #notebook li {
+  font-size: calc(16.5px * var(--coup-font-scale)) !important;
+  overflow-wrap: anywhere;
+}
+html[data-font-scale="90"] #stage button.choice,
+html[data-font-scale="112"] #stage button.choice,
+html[data-font-scale="125"] #stage button.choice {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+}

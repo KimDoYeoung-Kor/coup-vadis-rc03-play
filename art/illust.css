@@ -1,0 +1,79 @@
+/* S01-ILL-R5-MAINLINE (2026-12-18): R5 승인 삽화 표시 크기·틀. 매핑은 js/illust.js.
+   원본 PNG 그대로 표시한다 — 색 필터·보정·확대 규칙(pixelated 등) 없이 종횡비만 지킨 CSS 크기 조정.
+   일반 삽화 1536×864(16:9): 모바일 375px 화면에서 카드 안쪽 여백까지 넓혀 약 336×189(권장 343×193 기준), PC는 카드 본문 폭에 맞춰 가변.
+   PT23 1152×1536(3:4): 인물 카드 일반 120×160, 누르면 상세 240×320. */
+.ill{margin:14px 0 16px;padding:0}
+.ill img{display:block;width:100%;height:auto;background:#3a332a}
+.ill-wide img{aspect-ratio:16/9;box-shadow:0 0 0 1px rgba(40,30,15,.55),0 2px 6px rgba(40,28,10,.28)}
+/* 카드 제목 바로 아래 — 종이 위에 붙인 사진처럼 위아래만 숨을 둔다 */
+#stage>.card>.ill-wide{margin:12px 0 18px}
+/* 신문 지면·피드 문서: 보도 사진처럼 가는 먹선 테두리 */
+.news-sheet .ill-wide img,.feed-doc .ill-wide img{box-shadow:0 0 0 1px #1c1812}
+.news-sheet .ill{margin:clamp(10px,1.6vw,18px) auto clamp(12px,2vw,22px);max-width:640px}      /* 넓은 PC 지면(최대 1080px)에서도 기사 본문이 첫 화면에 남도록 보도 사진 폭을 묶는다 */
+.feed-doc .ill{margin:4px 0 16px}
+/* 결과 화면 안쪽 묶음(수첩의 마지막 장·되짚어 본 밤): 본문 폭을 넘지 않게 */
+.lastpage .ill,.failrecall .ill{max-width:520px;margin:8px 0 12px}
+/* 모바일(≤699px): 카드 좌우 여백(18px·12px)까지 펼쳐 권장 가로폭에 가깝게 */
+@media (max-width:699px){
+  #stage>.card>.ill-wide{margin-left:-18px;margin-right:-12px}
+}
+
+/* PT23 인물 초상 — 기존 char-portrait 자리(3:4)를 그대로 쓰되 원본 색 그대로(세피아 없음) */
+.char-portrait-btn{flex:0 0 120px;width:120px;padding:0;margin:0;border:0;background:none;cursor:zoom-in;border-radius:4px;line-height:0}
+.char-portrait-btn .char-portrait{display:block;width:120px;height:160px;flex:none;aspect-ratio:3/4;object-fit:cover;filter:none}
+.char-portrait-btn:focus-visible{outline:2px solid var(--accent,#7a4a1c);outline-offset:3px}
+.char-head.portrait-open{flex-direction:column}
+.char-head.portrait-open .char-portrait-btn{flex-basis:auto;width:240px;cursor:zoom-out}
+.char-head.portrait-open .char-portrait{width:240px;height:320px}
+@media (max-width:520px){.char-portrait-btn{flex-basis:auto}.char-portrait-btn .char-portrait{width:120px;height:160px}.char-head.portrait-open .char-portrait{width:240px;height:320px}}
+/* R5-QA-F01: main.folder의 drop-shadow 필터가 #stage 안 신문 팝업(position:fixed)의 기준 상자를 폴더로 바꿔, 삽화로 길어진 지면 하단이 화면 밖에 갇혔다. 신문이 떠 있는 동안만 필터를 끈다(뒤 화면은 어둡게 가려져 그림자 차이가 보이지 않는다) */
+main.folder:has(#news-overlay){filter:none}
+
+/* ===== S01-ART-PRESENTATION-02 R1 ① 삽화 사진 선등장 (js/ui.js illIntro) =====
+   R0 의 '암전→페이드'를 바꿨다. 화면 뒤는 어둑한 책상(본편이 흐릿하게 비친다), 그 위에 삽화가 흰 테두리의 인화 사진 한 장으로
+   살짝 기울어 툭 놓인다. 아래 여백에는 장면 제목을 손글씨 메모로 적는다(서체만 얹는 테두리 — 삽화 원본은 그대로, 16:9 맞춤만).
+   누르면 사진이 기울기·테두리를 벗으며 본문 속 삽화 자리로 날아가 붙고, 책상이 걷히며 아래 글이 이어서 떠오른다. */
+.ill-intro{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,rgba(46,38,29,.86),rgba(14,11,8,.95) 72%);
+  -webkit-backdrop-filter:blur(5px) saturate(.6);backdrop-filter:blur(5px) saturate(.6);
+  opacity:0;transition:opacity .32s ease;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain}
+.ill-intro.is-dark{opacity:1}
+.ill-photo-print{--pw:min(88vw,calc((100vh - 170px) * 16 / 9),980px);width:var(--pw);box-sizing:border-box;padding:clamp(8px,1.3vw,14px) clamp(8px,1.3vw,14px) 0;
+  background:#f4efe3;border-radius:2px;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 1px rgba(90,72,46,.25),0 18px 38px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35);
+  opacity:0;transform:translate(0,34px) rotate(-4.2deg) scale(.96);
+  transition:opacity .28s ease,transform .55s cubic-bezier(.2,.9,.25,1.08),background-color .38s ease,box-shadow .38s ease}
+.ill-intro.is-shown .ill-photo-print{opacity:1;transform:rotate(-1.3deg)}
+.ill-photo-print img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#2a241c;box-shadow:0 0 0 1px rgba(30,22,12,.45)}
+.ill-photo-cap{display:block;min-height:clamp(30px,4.6vw,50px);padding:clamp(5px,.8vw,9px) 4px clamp(6px,.9vw,10px);box-sizing:border-box;
+  font:400 clamp(19px,2.3vw,27px)/1.15 var(--hand,serif);color:var(--pen-ink,#1b2231);letter-spacing:.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s ease}
+.ill-photo-print:not(:has(.ill-photo-cap)){padding-bottom:clamp(26px,3.8vw,42px)}
+.ill-intro-skip{margin-top:clamp(16px,3vh,28px);padding-bottom:env(safe-area-inset-bottom,0px);font:400 12px/1 var(--sans,sans-serif);
+  letter-spacing:.24em;color:rgba(236,228,210,.5);opacity:0;transition:opacity .5s ease .8s;pointer-events:none}
+.ill-intro.is-shown .ill-intro-skip{opacity:1}
+/* 본편으로: 책상이 걷히고, 사진은 테두리·그림자·메모를 벗으며 본문 속 자리로(변환 값은 JS 가 잰다) */
+.ill-intro.is-go{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;
+  transition:background .5s ease,-webkit-backdrop-filter .4s ease,backdrop-filter .4s ease}
+.ill-intro.is-go .ill-intro-skip{opacity:0;transition:opacity .15s ease}
+.ill-intro.is-go .ill-photo-print{background-color:rgba(244,239,227,0);box-shadow:0 0 0 0 transparent;transition:transform .62s cubic-bezier(.55,.05,.25,1),background-color .4s ease .1s,box-shadow .35s ease}
+.ill-intro.is-go .ill-photo-cap{opacity:0}
+.ill-intro.is-landed{opacity:0;transition:opacity .18s ease}
+.ill-intro.is-out{opacity:0;transition:opacity .5s ease;pointer-events:none}
+/* 사진이 붙기 전 본문 속 같은 그림 자리는 비워 둔다 */
+figure.ill-awaiting img{visibility:hidden}
+/* 사진이 붙은 뒤 본문: 그 아래 글·버튼이 차례로 떠오른다 */
+.ill-reveal>*:not(.ill){animation:ill-rise .6s cubic-bezier(.2,.7,.3,1) both}
+.ill-reveal>.ill~*:nth-child(n+5){animation-delay:.12s}
+.ill-reveal>.ill~*:nth-child(n+7){animation-delay:.24s}
+@keyframes ill-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:699px){
+  .ill-photo-print{--pw:min(92vw,calc((100vh - 170px) * 16 / 9))}
+  .ill-intro.is-shown .ill-photo-print{transform:rotate(-1.6deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ill-photo-print,.ill-intro.is-shown .ill-photo-print{transform:none;transition:opacity .3s ease}
+  .ill-reveal>*{animation:none}
+}
+
+/* ===== S01-ART-PRESENTATION-02 ② 대화 초상 → S01-PORTRAIT-DIALOGUE-01 R2 에서 art/dialogue.css 로 옮김(말하는 자리 + 대화 기록) ===== */

@@ -1,0 +1,128 @@
+/* ===== S01-PORTRAIT-DIALOGUE-01 R2 — 대화 연출 (js/ui.js dialogueBlock · dlg*) =====
+   참고: 대항해시대 2(1993) 실제 대화 화면 — 한 말 = 한 창, 창 안의 큰 흉상, 말하는 사람 쪽으로 창이 옮겨 감,
+   글자가 찍히고 ▽ 로 기다림, 이름 없는 인물은 초상 없이 글만, 맞대면 구도.
+   이 게임의 종이 문서 화면에 맞춰:
+   ① 말하는 자리(.is-now): 진술 쪽지 한 장. 큰 인화 사진 초상 + 이름표 + 글자 찍힘 + ▽.
+      상대는 왼쪽, 발렉은 오른쪽(쪽지가 화자 쪽으로 비켜 앉는다). PC 는 듣는 사람 초상을 맞은편 귀퉁이에 흐리게.
+   ② 대화 기록(.is-past): 위쪽에 쌓이는 대화록. 작은 초상 + 이름은 화자가 바뀔 때 한 번만, 이어 말한 줄은 같은 칸에 들여 쓴다.
+   ③ 앞으로 할 말(.is-future)은 숨김. 승인 초상 원본을 CSS 로만 줄인다(파생본 없음). 글자·순서·textContent 불변. */
+
+.dialogue .line[hidden],.dlg-gated{display:none!important}
+.dialogue{--pt-log:40px;--pt-now:116px;--pt-ls:52px}
+.dialogue .line{margin:0}
+.dialogue .line.narr{margin:14px 0}
+.dialogue>.line:first-child{margin-top:0}
+
+/* 초상 사진 — 흰 테두리 인화지(R1 사진 선등장과 같은 결), 얼굴 중심으로 위쪽 기준 4:5 자르기 */
+.dlg-pt,.dlg-ls{display:block;overflow:hidden;border-radius:1px;background:#2b3f3a;
+  box-shadow:0 0 0 1px rgba(28,22,14,.55),0 0 0 3px #f6f0e2,0 0 0 4px rgba(60,48,30,.3),0 2px 5px rgba(30,20,8,.28)}
+.dlg-pt img,.dlg-ls img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.dlg-body{display:block;min-width:0}
+.dlg-name{font-weight:700}
+.dlg-ls{display:none}
+
+/* ===== ② 대화 기록 (지난 말 · 다시 보기 · 말 없는 장면) ===== */
+.dialogue .line.is-past:not(.narr){display:grid;grid-template-columns:var(--pt-log) minmax(0,1fr);column-gap:12px;align-items:start;
+  padding:9px 14px 9px 12px;font-size:15.5px;line-height:1.7;border-radius:0 3px 3px 0}
+.dialogue .line.is-past.grp-start:not(.narr){margin-top:10px}
+.dialogue .line.narr+.line.is-past.grp-start,.dialogue>.line.is-past.grp-start:first-child{margin-top:0}
+.dialogue .line.is-past.grp-cont{padding-top:0;margin-top:0}
+.dialogue .line.is-past .dlg-pt{grid-column:1;width:var(--pt-log);height:calc(var(--pt-log)*1.25);margin:3px 0 2px 1px}
+.dialogue .line.is-past .dlg-body{grid-column:2}
+.dialogue .line.is-past .dlg-name{display:block;font-size:13.5px;letter-spacing:.06em;line-height:1.5;margin:1px 0 1px}
+.dialogue .line.is-past .dlg-colon{display:none}
+.dialogue .line.is-past.grp-cont .dlg-pt{display:none}
+.dialogue .line.is-past.grp-cont .dlg-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}      /* 이어 말한 줄: 이름은 보조기기에만 */
+.dialogue .line.is-past .dlg-ch{opacity:1;animation:none}
+
+/* ===== ① 말하는 자리 ===== */
+.dialogue .line.is-now:not(.narr){position:relative;display:grid;grid-template-columns:var(--pt-now) minmax(0,1fr);column-gap:20px;align-items:start;
+  margin:16px 7% 8px 0;padding:16px 22px 30px 16px;min-height:calc(var(--pt-now)*1.25 + 46px);cursor:pointer;
+  background:var(--tx-paper),var(--paper);border:1px solid #b9ad93;border-left:4px solid var(--dlg-other-rule);border-radius:1px 4px 4px 1px;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 18px rgba(40,30,14,.16),0 1px 2px rgba(40,30,14,.22);
+  font-size:17.5px;line-height:1.78;color:var(--ink)}
+.dialogue .line.is-now .dlg-pt{grid-column:1;grid-row:1;width:var(--pt-now);height:calc(var(--pt-now)*1.25);margin:2px 0 0 2px;transform:rotate(-1.4deg)}
+.dialogue .line.is-now .dlg-body{grid-column:2;grid-row:1}
+.dialogue .line.is-now .dlg-name{display:inline-block;margin:0 0 10px;padding:5px 11px 5px 12px;font:600 14px/1.1 var(--serif);letter-spacing:.14em;
+  color:#f4eedf;background:#3b4552;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.dialogue .line.is-now .dlg-name .char-link{color:inherit;text-decoration-color:rgba(244,238,223,.55)}
+.dialogue .line.is-now .dlg-name .char-link:hover,.dialogue .line.is-now .dlg-name .char-link:focus-visible{color:#fff;background:none}
+.dialogue .line.is-now .dlg-colon{display:none}
+.dialogue .line.is-now .dlg-text{display:block}
+.dialogue .line.is-now.no-pt{grid-template-columns:minmax(0,1fr);min-height:0}      /* 이름 없는 인물: 초상 없이 이름표와 글만 */
+.dialogue .line.is-now.no-pt .dlg-body{grid-column:1}
+/* 발렉: 오른쪽에서 말한다(쪽지·초상이 거울 배치) */
+.dialogue .line.is-now.who-me{grid-template-columns:minmax(0,1fr) var(--pt-now);margin:16px 0 8px 7%;padding:16px 16px 30px 22px;
+  background:linear-gradient(rgba(232,235,216,.55),rgba(232,235,216,.55)),var(--tx-paper),var(--paper);border-left:1px solid #b9ad93;border-right:4px solid var(--dlg-me-rule);border-radius:4px 1px 1px 4px}
+.dialogue .line.is-now.who-me .dlg-pt{grid-column:2;margin:2px 2px 0 0;transform:rotate(1.4deg)}
+.dialogue .line.is-now.who-me .dlg-body{grid-column:1}
+.dialogue .line.is-now.who-me .dlg-name{background:#46553a}
+.dialogue .line.is-now.who-me.no-pt{grid-template-columns:minmax(0,1fr)}
+/* 듣는 사람(맞대면) — PC 만. 쪽지 맞은편 귀퉁이 바깥에 클립으로 끼운 사진처럼 흐리게(글 폭을 깎지 않는다) */
+@media (min-width:700px){
+  .dialogue .line.is-now.has-ls .dlg-ls{display:block;position:absolute;z-index:1;top:-12px;right:-28px;width:var(--pt-ls);height:calc(var(--pt-ls)*1.25);
+    opacity:.55;filter:saturate(.3) brightness(.97);transform:rotate(4deg)}
+  .dialogue .line.is-now.who-me.has-ls .dlg-ls{right:auto;left:-28px;transform:rotate(-4deg)}
+  .dialogue .line.is-now.has-ls{padding-right:44px}      /* 귀퉁이 사진이 쪽지 안으로 걸친 만큼 글·이름표를 비켜 둔다 */
+  .dialogue .line.is-now.who-me.has-ls{padding-right:16px;padding-left:46px}
+}
+/* ▽ 기다림 표시(글자를 다 찍은 뒤) */
+.dialogue .line.is-now::after{content:"▽" / "";position:absolute;right:18px;bottom:7px;font:400 13px/1 var(--serif);color:#7a2a1f;opacity:0}
+.dialogue .line.is-now.is-typed::after{opacity:1;animation:dlg-wait 1.1s steps(2,start) infinite}
+.dialogue .line.is-now.who-me::after{right:auto;left:22px}
+.dialogue .line.is-now:hover{border-color:#a99a7a}
+/* 글자 찍힘: 찍기 시작 전에는 글을 비워 둔다(줄 높이는 그대로) */
+.dlg-live .line.is-now:not(.is-typing):not(.is-typed) .dlg-text{visibility:hidden}
+.dlg-ch{opacity:0;animation:dlg-ch .05s linear forwards}
+.is-typed .dlg-ch{opacity:1;animation:none}
+
+/* 진행 단추: 계속 / 대화 모두 펼치기 */
+.dlg-ctrl{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin:2px 0 4px}
+.dlg-live.is-done .dlg-ctrl,.dlg-static .dlg-ctrl{display:none}
+.dlg-next{min-height:40px;min-width:92px;padding:6px 16px;font:500 15px/1 var(--sans,inherit);letter-spacing:.06em;color:var(--ink);cursor:pointer;
+  background:var(--tx-paper),var(--paper);border:1px solid #8c7a58;border-radius:var(--r,3px);box-shadow:0 2px 0 #a8936a}
+.dlg-next::after{content:" ▽" / "";color:#7a2a1f;font-size:12px}
+.dlg-next:active{transform:translateY(1px);box-shadow:0 1px 0 #a8936a}
+.dlg-skip{min-height:40px;padding:6px 4px;background:none;border:0;color:var(--muted);font-size:13.5px;text-decoration:underline dotted 1px;text-underline-offset:4px;cursor:pointer}
+.dlg-next:focus-visible,.dlg-skip:focus-visible{outline:2px solid var(--link,#2f5f8f);outline-offset:2px}
+
+/* 움직임: 새 화자는 자기 쪽에서 들어오고 초상이 놓이며, 같은 사람이 이어 말하면 글만 바뀐다. 끝난 말은 기록으로 내려앉는다 */
+.dialogue .line.is-now.spk-enter{animation:dlg-in-l .32s cubic-bezier(.2,.7,.3,1) both}
+.dialogue .line.is-now.who-me.spk-enter{animation-name:dlg-in-r}
+.dialogue .line.is-now.spk-enter .dlg-pt{animation:dlg-pt-l .42s cubic-bezier(.2,.7,.3,1) both}
+.dialogue .line.is-now.who-me.spk-enter .dlg-pt{animation-name:dlg-pt-r}
+.dialogue .line.is-now.spk-same .dlg-body{animation:dlg-same .22s ease-out both}
+.dialogue .line.just-stowed{animation:dlg-stow .36s ease-out both}
+.dialogue .line.is-fresh{animation:dlg-fresh .45s ease-out both}
+@keyframes dlg-in-l{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes dlg-in-r{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes dlg-pt-l{from{opacity:0;transform:translateY(8px) rotate(-5deg) scale(.93)}to{opacity:1;transform:rotate(-1.4deg)}}
+@keyframes dlg-pt-r{from{opacity:0;transform:translateY(8px) rotate(5deg) scale(.93)}to{opacity:1;transform:rotate(1.4deg)}}
+@keyframes dlg-same{from{opacity:.25}to{opacity:1}}
+@keyframes dlg-stow{from{opacity:.35;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes dlg-fresh{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes dlg-ch{to{opacity:1}}
+@keyframes dlg-wait{to{opacity:.15}}
+
+/* 모바일: 말하는 자리는 초상·이름표를 위에 나란히, 글은 쪽지 폭 전체로(읽기 폭 확보). 단추는 손가락 크기 */
+@media (max-width:699px){
+  .dialogue{--pt-log:34px;--pt-now:72px}
+  .dialogue .line.is-past:not(.narr){column-gap:10px;padding:8px 10px 8px 9px;font-size:15px}
+  .dialogue .line.is-now:not(.narr),.dialogue .line.is-now.who-me{grid-template-columns:var(--pt-now) minmax(0,1fr);grid-template-areas:"pt name" "text text";
+    column-gap:12px;row-gap:10px;margin:14px 5% 8px 0;padding:12px 14px 28px 12px;min-height:0;font-size:16.5px;line-height:1.75}
+  .dialogue .line.is-now.who-me{grid-template-columns:minmax(0,1fr) var(--pt-now);grid-template-areas:"name pt" "text text";margin:14px 0 8px 5%;padding:12px 12px 28px 14px}
+  .dialogue .line.is-now .dlg-body{display:contents}
+  .dialogue .line.is-now .dlg-pt{grid-area:pt;margin:2px 0 0 2px}
+  .dialogue .line.is-now.who-me .dlg-pt{margin:2px 2px 0 0}
+  .dialogue .line.is-now .dlg-name{grid-area:name;align-self:end;justify-self:start;margin:0 0 2px}
+  .dialogue .line.is-now.who-me .dlg-name{justify-self:end}
+  .dialogue .line.is-now .dlg-text{grid-area:text}
+  .dialogue .line.is-now.no-pt,.dialogue .line.is-now.who-me.no-pt{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "text"}
+  .dlg-next{min-height:44px;min-width:104px}
+  .dlg-skip{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dialogue .line.spk-enter,.dialogue .line.spk-enter .dlg-pt,.dialogue .line.spk-same .dlg-body,.dialogue .line.just-stowed,.dialogue .line.is-fresh{animation:none!important}
+  .dlg-ch{opacity:1;animation:none}
+  .dialogue .line.is-now.is-typed::after{animation:none}
+}

@@ -1,0 +1,16 @@
+/* S02 글꼴. 손으로 고치지 않는다. 만들기: tools/s02_font_build.py · 고지: art/fonts/s02/FONT_NOTICE_S02.md */
+@font-face{font-family:"S02 Office";src:url(fonts/s02/S02Office-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Office";src:url(fonts/s02/S02Office-Medium.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Office";src:url(fonts/s02/S02Office-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Title";src:url(fonts/s02/S02Title-ExtraBold.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Headline";src:url(fonts/s02/S02Headline-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Book";src:url(fonts/s02/S02Book-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Typewriter";src:url(fonts/s02/S02Typewriter-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Typewriter";src:url(fonts/s02/S02Typewriter-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Note";src:url(fonts/s02/S02Note-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02 Letter";src:url(fonts/s02/S02Letter-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02Q Gothic";src:url(fonts/s02/S02QGothic-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02Q Gothic";src:url(fonts/s02/S02QGothic-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"S02Q Batang";src:url(fonts/s02/S02QBatang-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"S02Q Batang";src:url(fonts/s02/S02QBatang-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"S02Q Melody";src:url(fonts/s02/S02QMelody-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}

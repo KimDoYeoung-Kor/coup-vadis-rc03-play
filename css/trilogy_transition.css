@@ -1,0 +1,401 @@
+/* 쿠오바디스(COUP VADIS) 3부작 연대기 넘김 연출 (R1 · TR-01~TR-19)
+ * - 결말·게임오버 하단 연대기 브리지 블록 + S03 「이 기기에 남은 3부작 기록」 카드
+ * - 4단계 풀스크린 전환 오버레이(2.4s / reduced-motion 0.3s) + S03→S01 400ms 암전
+ * - sessionStorage 1회용 진입 페이드(400ms) + 상단 1줄 진입 배지(2.5s)
+ * - menu.html 최근 도달 결말 배지 + 3부작 완주 안내(TR-19)
+ */
+
+/* ── 결말·게임오버 하단 연대기 브리지 블록 ── */
+.trilogy-bridge {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 24px 0 8px;
+  padding: 20px 22px 24px;
+  border-top: 1px solid var(--line, #b7af9d);
+  border-left: 4px solid #f08a34;
+  background: rgba(128, 118, 96, 0.08);
+  border-radius: 0 6px 6px 0;
+  color: var(--ink, var(--fg, #252922));
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.trilogy-bridge * {
+  box-sizing: border-box;
+}
+.trilogy-bridge.is-s01 {
+  border-left-color: #f08a34;
+}
+.trilogy-bridge.is-s02,
+.trilogy-bridge.is-s03 {
+  border-left-color: #ff5a4d;
+}
+html.s02 .trilogy-bridge {
+  border-top-color: var(--rule, #d9ccb0);
+  background: rgba(90, 53, 34, 0.06);
+}
+html.s03 .trilogy-bridge {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e8edf4;
+}
+.trilogy-bridge.is-gameover {
+  margin-top: 20px;
+}
+
+.trilogy-kicker {
+  margin: 0 0 10px !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted, #575c50);
+}
+html.s03 .trilogy-kicker {
+  color: #9aa6b8;
+}
+
+.trilogy-lines {
+  margin: 0 0 16px;
+}
+.trilogy-lines p {
+  margin: 0 0 6px !important;
+  font-family: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: inherit;
+}
+.trilogy-lines p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ── S03 「이 기기에 남은 3부작 기록」 요약 카드 ── */
+.trilogy-record {
+  margin: 14px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(14, 19, 27, 0.45);
+}
+.trilogy-record-title {
+  margin: 0 0 8px !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #b8c4d6;
+}
+.trilogy-record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.trilogy-record-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e8edf4;
+}
+.trilogy-record-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.trilogy-record-ep {
+  font-weight: 600;
+  color: #c8d3e3;
+}
+.trilogy-record-val {
+  color: #f0f3f7;
+}
+.trilogy-record-val.is-empty {
+  color: #8896aa;
+}
+
+/* ── 연대기 브리지 버튼 행 (PC 가로 배치 · 모바일 세로 스택 · 터치 >= 44px) ── */
+.trilogy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 12px;
+}
+.trilogy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  max-width: 100%;
+  word-break: keep-all;
+}
+.trilogy-btn-primary {
+  background: var(--olive, #536248);
+  border: 1px solid var(--olive-ink, #3f4b36);
+  color: #fbf8f0;
+  font-weight: 700;
+}
+.trilogy-bridge.is-s01 .trilogy-btn-primary {
+  background: #b85d16;
+  border-color: #8c430c;
+  color: #fffdf8;
+}
+.trilogy-bridge.is-s02 .trilogy-btn-primary,
+.trilogy-bridge.is-s03 .trilogy-btn-primary {
+  background: #c83f35;
+  border-color: #9e2d24;
+  color: #ffffff;
+}
+.trilogy-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.trilogy-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--line, #9c8659);
+  color: inherit;
+}
+.trilogy-btn-secondary:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.12);
+}
+html.s03 .trilogy-btn-secondary {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #e2e8f0;
+}
+
+@media (max-width: 699px) {
+  .trilogy-bridge {
+    padding: 16px 16px 24px;
+  }
+  .trilogy-actions {
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+  .trilogy-btn {
+    width: 100%;
+  }
+}
+
+/* ── 4단계 풀스크린 전환 오버레이 (TR-15 · TR-16 · S03→S01 암전) ── */
+.trilogy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: opacity 400ms ease, background-color 700ms ease;
+  outline: none;
+  user-select: none;
+}
+.trilogy-overlay.is-s01-s02 {
+  background-color: #1c1915;
+  color: #f2ede4;
+  font-family: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+}
+.trilogy-overlay.is-s01-s02.is-shift {
+  background-color: #1d2429;
+}
+.trilogy-overlay.is-s02-s03 {
+  background-color: #1d2429;
+  color: #f0f3f7;
+  font-family: "Gowun Batang", "Noto Serif KR", serif;
+}
+.trilogy-overlay.is-s02-s03.is-shift {
+  background-color: #0e131b;
+}
+.trilogy-overlay.is-return-s01 {
+  background-color: #0e131b;
+  color: #f0f3f7;
+}
+.trilogy-overlay.is-visible {
+  opacity: 1;
+}
+
+.trilogy-ov-center {
+  text-align: center;
+  max-width: min(560px, 100%);
+  transition: opacity 400ms ease-in;
+}
+.trilogy-overlay.is-fadeout .trilogy-ov-center,
+.trilogy-overlay.is-fadeout .trilogy-ov-skip {
+  opacity: 0 !important;
+}
+
+.trilogy-ov-time {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+.trilogy-overlay.is-phase2 .trilogy-ov-time {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.trilogy-ov-next {
+  margin-top: 22px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+.trilogy-overlay.is-phase3 .trilogy-ov-next {
+  opacity: 1;
+  transform: translateY(0);
+}
+.trilogy-ov-sub {
+  margin: 0 0 8px;
+  font-size: clamp(19px, 4.2vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.trilogy-overlay.is-s01-s02 .trilogy-ov-sub {
+  color: #f08a34;
+}
+.trilogy-overlay.is-s02-s03 .trilogy-ov-sub {
+  color: #ff5a4d;
+}
+.trilogy-ov-person {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.trilogy-overlay.is-s01-s02 .trilogy-ov-person {
+  color: #b8b2a6;
+}
+.trilogy-overlay.is-s02-s03 .trilogy-ov-person {
+  color: #9aa6b8;
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+}
+
+.trilogy-ov-skip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(28px, env(safe-area-inset-bottom, 28px));
+  text-align: center;
+  padding: 0 16px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.trilogy-overlay.is-s01-s02 .trilogy-ov-skip {
+  color: #b8b2a6;
+}
+.trilogy-overlay.is-s02-s03 .trilogy-ov-skip {
+  color: #9aa6b8;
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", sans-serif;
+}
+.trilogy-overlay.is-skippable .trilogy-ov-skip {
+  opacity: 0.92;
+}
+
+/* 모션 축소: 정적 즉시 표시, 300ms 단축 이동 */
+.trilogy-overlay.is-reduced,
+.trilogy-overlay.is-reduced .trilogy-ov-time,
+.trilogy-overlay.is-reduced .trilogy-ov-next,
+.trilogy-overlay.is-reduced .trilogy-ov-skip,
+.trilogy-overlay.is-reduced .trilogy-ov-center {
+  transition: none !important;
+  transform: none !important;
+}
+.trilogy-overlay.is-reduced {
+  opacity: 1;
+}
+.trilogy-overlay.is-reduced .trilogy-ov-time,
+.trilogy-overlay.is-reduced .trilogy-ov-next,
+.trilogy-overlay.is-reduced .trilogy-ov-skip {
+  opacity: 1;
+}
+.trilogy-overlay.is-reduced.is-s01-s02 {
+  background-color: #1d2429;
+}
+.trilogy-overlay.is-reduced.is-s02-s03 {
+  background-color: #0e131b;
+}
+
+/* ── 도착 화면 1회용 진입 페이드 + 상단 연결 배지 (2.5초 후 소멸, 클릭 차단 없음) ── */
+.trilogy-entry-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: #0e131b;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 400ms ease-out;
+}
+.trilogy-entry-veil.is-gone {
+  opacity: 0;
+}
+.trilogy-entry-badge {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9991;
+  max-width: calc(100vw - 24px);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(18, 22, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f0ece1;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 400ms ease;
+}
+.trilogy-entry-badge.is-out {
+  opacity: 0;
+}
+
+/* ── menu.html 최근 도달 결말 배지 및 3부작 완주 안내 (TR-19) ── */
+.trilogy-menu-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #efe7d2;
+  border: 1px solid #cbb98e;
+  color: #3d3525;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  word-break: keep-all;
+}
+.trilogy-menu-complete {
+  margin: 22px 0 0;
+  padding: 12px 16px;
+  border-left: 4px solid #d8b96a;
+  background: rgba(251, 248, 238, 0.08);
+  color: #efe4c8;
+  font-size: 15px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trilogy-entry-veil,
+  .trilogy-entry-badge {
+    transition: none;
+  }
+}
