@@ -259,11 +259,71 @@
     title.hidden = selecting;
     scenarios.hidden = !selecting;
     if (selecting && window.COUP_TRILOGY) window.COUP_TRILOGY.mountMenu();
+    if (selecting) markSavedScenarios();
     if (moveFocus) {
       var heading = document.getElementById(selecting ? 'scenario-title' : 'game-title');
       heading.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
+  }
+
+  /* UX-FIX P-6: 기존 저장본(coup-s01/02/03-save-v1)을 읽기 전용으로만 확인해 메뉴 카드에 진행 중 표시를 붙인다(저장·잠금·스키마 생성/변경 없음) */
+  var SAVE_DBS = [
+    { id: 'go-s01', db: 'coup-s01-save-v1' },
+    { id: 'go-s02', db: 'coup-s02-save-v1' },
+    { id: 'go-s03', db: 'coup-s03-save-v1' }
+  ];
+  var savedCheckDone = false;
+  function hasSavedMeta(dbName) {
+    return new Promise(function (resolve) {
+      var req;
+      try { req = indexedDB.open(dbName); } catch (e) { resolve(false); return; }
+      req.onupgradeneeded = function () {
+        try { if (req.transaction) req.transaction.abort(); } catch (e) {}
+        resolve(false);
+      };
+      req.onerror = function () { resolve(false); };
+      req.onsuccess = function () {
+        var db = req.result;
+        try {
+          if (!db.objectStoreNames.contains('records')) { db.close(); resolve(false); return; }
+          var tx = db.transaction('records', 'readonly');
+          var get = tx.objectStore('records').get('meta');
+          get.onsuccess = function () {
+            var m = get.result;
+            resolve(!!(m && (m.recent || m.previous)));
+          };
+          get.onerror = function () { resolve(false); };
+          tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+          tx.onerror = function () { try { db.close(); } catch (e) {} resolve(false); };
+          tx.onabort = function () { try { db.close(); } catch (e) {} resolve(false); };
+        } catch (e) {
+          try { db.close(); } catch (e2) {}
+          resolve(false);
+        }
+      };
+    });
+  }
+  function markSavedScenarios() {
+    if (savedCheckDone) return;
+    if (!window.indexedDB || typeof indexedDB.databases !== 'function') return;
+    savedCheckDone = true;
+    indexedDB.databases().then(function (list) {
+      var existing = {};
+      (list || []).forEach(function (info) { if (info && info.name) existing[info.name] = true; });
+      SAVE_DBS.forEach(function (item) {
+        if (!existing[item.db]) return;
+        hasSavedMeta(item.db).then(function (hasSave) {
+          if (!hasSave) return;
+          var card = document.getElementById(item.id);
+          if (!card || card.querySelector('.card-save-badge')) return;
+          var badge = document.createElement('span');
+          badge.className = 'card-save-badge';
+          badge.textContent = '진행 중';
+          card.appendChild(badge);
+        });
+      });
+    }).catch(function () {});
   }
 
   start.addEventListener('click', function () {

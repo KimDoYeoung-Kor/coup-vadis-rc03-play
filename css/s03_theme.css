@@ -210,3 +210,13 @@ body{--roof:92px}main{margin-top:12px;gap:12px!important;background:none}#topbar
 .title-brand-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
 .title-brand .brand-en{font-family:var(--f-ui);font-size:12.5px;font-weight:700;letter-spacing:.26em;color:var(--s);text-transform:uppercase}
 .title-brand .title-sub{font-size:.64em;font-weight:600;color:var(--s);letter-spacing:-.015em}
+
+/* UX-FIX P-4: S03 공작 탭 잠김 흐림 처리 및 새로 열림 알림 배지(모바일 포함) */
+#left-panel .pn.locked .pn-head{opacity:.5}
+#left-panel .pn-new{background:var(--rd);color:#fff;font-family:var(--f-ui);font-size:10.5px;line-height:1.15;padding:2px 5px}
+@media(max-width:699px){
+  #left-panel .pn.locked .pn-head{opacity:.44}
+  #left-panel .pn.is-new .pn-head{position:relative}
+  #left-panel .pn-new{margin-left:3px;padding:1px 4px;font-size:9.5px}
+  #left-panel .pn.is-new .pn-head .pn-new{position:absolute;top:2px;right:1px;margin:0;padding:1px 4px;font-size:9px}
+}

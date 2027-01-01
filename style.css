@@ -449,3 +449,55 @@ strong > .char-link { font-weight: 700; }
 .reconfirm:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .reconfirm .rc-picked { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #1a2027; font-weight: 700; }
 .reconfirm .rc-title { margin: 0 0 8px; font-size: 15px; }
+
+/* UX-FIX M-1: 현재 화면(live)에서는 비활성 다음 버튼·쪽수 숨김, 진행 버튼이 화면 밖일 때 하단 작은 안내 */
+.reviewbar [hidden] { display: none !important; }
+.reviewbar.is-live { display: flex; align-items: center; justify-content: flex-start; gap: 8px; }
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: calc(100vw - 24px);
+  padding: 0 16px;
+  border: 1px solid var(--accent, #8a6d3b);
+  border-radius: 999px;
+  background: rgba(34, 30, 24, 0.92);
+  color: #f7eed6;
+  font: 600 13.5px/1.2 "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scroll-hint[hidden] { display: none !important; }
+.scroll-hint:hover, .scroll-hint:focus-visible { background: #3b3326; outline: 2px solid var(--accent, #d8b96a); outline-offset: 2px; }
+html.s03 .scroll-hint {
+  border-color: var(--cac, #ff6b60);
+  background: rgba(19, 22, 27, 0.94);
+  color: var(--ci, #f0f1f4);
+}
+html.s03 .scroll-hint:hover, html.s03 .scroll-hint:focus-visible { background: #232832; }
+
+/* UX-FIX P-4: 새로 열린 공작 탭 알림 배지 · 잠긴 탭 흐림 처리 */
+.pn-new {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #a42a1e;
+  color: #fff;
+  font: 700 11px/1.2 "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  flex: none;
+}
+.pn.is-new .pn-head { box-shadow: 0 0 0 1px rgba(211, 39, 30, 0.45); }
+.pn.locked .pn-head { opacity: 0.62; }
+.s02 .pn.locked .pn-head { opacity: 0.58; }

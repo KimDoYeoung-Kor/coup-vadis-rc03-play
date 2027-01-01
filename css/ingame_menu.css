@@ -101,9 +101,9 @@ html.s03 #topbar .igm-trigger:hover {
   border-radius: 2px;
 }
 html.s03 .declare-nosave-note {
-  border-left-color: var(--rd, #ff6b60);
-  background: rgba(255, 107, 96, 0.1);
-  color: var(--ci, #dce3ec);
+  border-left-color: var(--rd, #d3271e);
+  background: rgba(211, 39, 30, 0.08);
+  color: #6e1a14;      /* UX-FIX M-2: S03 결행 확인·선포 근거·서명 화면의 카드는 흰 바탕이다. 어두운 창용 글자색(--ci)을 흰 카드용 진한 색으로 바꾼다(문구·위치 불변) */
 }
 
 /* ── 인게임 메뉴 모달 (S01 기본 톤 + S02/S03 변수 오버라이드) ── */
@@ -587,4 +587,79 @@ html[data-font-scale="125"] #stage button.choice {
   max-width: 100%;
   white-space: normal;
   height: auto;
+}
+
+/* UX-FIX P-5: S03 글자 크기 90/112/125% 배율 교정(100% 원형·저장 키 불변). 본문·결정 질문·대화·날짜 위계가 100%보다 작아지거나 뒤집히지 않도록 S03 기준값으로 확대 */
+html.s03[data-font-scale="90"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+html.s03[data-font-scale="112"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+html.s03[data-font-scale="125"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+html.s03[data-font-scale="90"] #stage .lead,
+html.s03[data-font-scale="112"] #stage .lead,
+html.s03[data-font-scale="125"] #stage .lead,
+html.s03[data-font-scale="90"] #stage .note p,
+html.s03[data-font-scale="112"] #stage .note p,
+html.s03[data-font-scale="125"] #stage .note p,
+html.s03[data-font-scale="90"] #stage .dialogue .line,
+html.s03[data-font-scale="112"] #stage .dialogue .line,
+html.s03[data-font-scale="125"] #stage .dialogue .line,
+html.s03[data-font-scale="90"] #stage .dialogue .dlg-text,
+html.s03[data-font-scale="112"] #stage .dialogue .dlg-text,
+html.s03[data-font-scale="125"] #stage .dialogue .dlg-text,
+html.s03[data-font-scale="90"] #stage .memo p,
+html.s03[data-font-scale="112"] #stage .memo p,
+html.s03[data-font-scale="125"] #stage .memo p,
+html.s03[data-font-scale="90"] #stage .afterword p,
+html.s03[data-font-scale="112"] #stage .afterword p,
+html.s03[data-font-scale="125"] #stage .afterword p,
+html.s03[data-font-scale="90"] #stage .go-text p,
+html.s03[data-font-scale="112"] #stage .go-text p,
+html.s03[data-font-scale="125"] #stage .go-text p {
+  font-size: calc(18px * var(--coup-font-scale)) !important;
+  line-height: 1.85;
+}
+html.s03[data-font-scale="90"] #stage .prompt,
+html.s03[data-font-scale="112"] #stage .prompt,
+html.s03[data-font-scale="125"] #stage .prompt {
+  font-size: calc(22px * var(--coup-font-scale)) !important;
+  line-height: 1.48;
+}
+html.s03[data-font-scale="90"] #stage .cardmeta,
+html.s03[data-font-scale="112"] #stage .cardmeta,
+html.s03[data-font-scale="125"] #stage .cardmeta {
+  font-size: calc(14px * var(--coup-font-scale)) !important;
+  line-height: 1.4;
+}
+html.s03[data-font-scale="90"] #stage .ch-label,
+html.s03[data-font-scale="112"] #stage .ch-label,
+html.s03[data-font-scale="125"] #stage .ch-label {
+  font-size: calc(16.5px * var(--coup-font-scale)) !important;
+}
+html.s03[data-font-scale="90"] #stage .ch-desc,
+html.s03[data-font-scale="112"] #stage .ch-desc,
+html.s03[data-font-scale="125"] #stage .ch-desc,
+html.s03[data-font-scale="90"] #stage .ch-record,
+html.s03[data-font-scale="112"] #stage .ch-record,
+html.s03[data-font-scale="125"] #stage .ch-record {
+  font-size: calc(14px * var(--coup-font-scale)) !important;
+}
+html.s03[data-font-scale="90"] .news-body p,
+html.s03[data-font-scale="112"] .news-body p,
+html.s03[data-font-scale="125"] .news-body p,
+html.s03[data-font-scale="90"] .pn-body,
+html.s03[data-font-scale="112"] .pn-body,
+html.s03[data-font-scale="125"] .pn-body {
+  font-size: calc(15px * var(--coup-font-scale)) !important;
+}
+@media (max-width: 699px) {
+  html.s03[data-font-scale="90"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+  html.s03[data-font-scale="112"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+  html.s03[data-font-scale="125"] #stage .card p:not(.cardmeta):not(.hint):not(.prompt),
+  html.s03[data-font-scale="90"] #stage .lead,
+  html.s03[data-font-scale="112"] #stage .lead,
+  html.s03[data-font-scale="125"] #stage .lead,
+  html.s03[data-font-scale="90"] #stage .dialogue .dlg-text,
+  html.s03[data-font-scale="112"] #stage .dialogue .dlg-text,
+  html.s03[data-font-scale="125"] #stage .dialogue .dlg-text {
+    font-size: calc(17.5px * var(--coup-font-scale)) !important;
+  }
 }

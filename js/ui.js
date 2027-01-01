@@ -146,20 +146,22 @@
   }
   function renderStartScreen() {
     var c = DATA.cards[FLOW.startCard];
+    var showPanel = !sv.newGameReady && sv.phase === 'ready' && sv.list && sv.list.ok && (sv.list.recent || sv.list.previous || (sv.list.quarantine || []).length);
     var kids = [
       h('div', { class: 'chip' }, ['새 게임']),
-      renderTitleHeading(c.title),
-      illFig(ILL && ILL.spot('start'), 'stage')
-    ].concat(paras(c.lead, 'lead'));
+      renderTitleHeading(c.title)
+    ];
+    if (showPanel) kids.push(savePanel('start'));       // UX-FIX P-6: 저장본이 있으면 기존 「이어하기 · 저장된 기록」 묶음을 제목 바로 아래(첫 화면)로 올린다. 묶음의 내용·동작·저장 키는 그대로
+    kids.push(illFig(ILL && ILL.spot('start'), 'stage'));
+    kids = kids.concat(paras(c.lead, 'lead'));
     kids.push(h('button', { class: 'link link-boundary', 'aria-expanded': String(detailOpen), onclick: function () { detailOpen = !detailOpen; render(); } },
       [detailOpen ? '역사와 창작의 경계 접기' : '역사와 창작의 경계 보기']));
     if (detailOpen) kids.push(h('div', { class: 'detail' }, paras(c.detail)));
-    var showPanel = !sv.newGameReady && sv.phase === 'ready' && sv.list && sv.list.ok && (sv.list.recent || sv.list.previous || (sv.list.quarantine || []).length);
     if (sv.error) kids.push(h('p', { class: 'save-err', role: 'alert', text: sv.error }));
     if (persist && sv.phase === 'checking') {
       kids.push(h('div', { class: 'actions' }, [h('button', { class: 'primary', id: 'btn-start', type: 'button', disabled: true }, ['저장 기록 확인 중…'])]));
     } else if (showPanel) {
-      kids.push(savePanel('start'));       // 재접속: 계속하기 · 이전 저장 · 새 게임을 명시 선택 (자동 진행 없음)
+      /* 재접속: 계속하기 · 이전 저장 · 새 게임을 명시 선택 (자동 진행 없음) — 묶음은 위(제목 아래)에 이미 놓였다 */
     } else {
       var ws0 = wstate();
       if (ws0 !== 'WRITER') kids.push(h('p', { class: 'save-note', id: 'save-reason', text: noSaveReason(ws0) }));
@@ -442,19 +444,24 @@
       if (o.disabled) inner.push(h('small', { class: 'ch-reason', text: '지금은 고를 수 없음 — ' + o.reason }));      // UQA29: 이유 문안은 그대로, 고를 수 없는 상태를 먼저 말한다
       actions.appendChild(h('button', { class: 'choice' + (o.disabled ? ' is-disabled' : ' is-open'), 'data-choice': o.value, disabled: !!o.disabled,
         'aria-disabled': o.disabled ? 'true' : null,
-        onclick: function () { pickChoice(v.card.id, o.value); } }, inner));
+        onclick: function (ev) { if (inputGuarded(ev)) return; pickChoice(v.card.id, o.value); } }, inner));
     });
   }
   /* H13-NARR-RECONFIRM-01: 서사 재확인. 원고(option.reconfirm)가 있는 선택지는 고르면 곧바로 적용하지 않고, 등장인물의 장면을 먼저 보인다.
    * 「그래도 고르기」만 엔진 choose 를 부른다. 「되돌아가기」는 화면 상태만 지운다 — 엔진 상태·기록·시간·저장은 선택 전 그대로다.
    * pendingRc 는 화면 상태일 뿐 저장하지 않는다(새로고침·불러오기·카드 전환 때 사라지고 선택지가 다시 보인다) */
   var pendingRc = null;
+  /* UX-FIX P-3: 「다음」을 빠르게 두 번 눌러 새로 뜬 선택지가 보기도 전에 확정되지 않게, 선택지(또는 서사 재확인)가 나타난 직후 0.45초 동안은 사람이 누른 입력만 무시한다.
+   * 화면 상태일 뿐 엔진·저장·선택 규칙은 바꾸지 않는다. 프로그램이 보내는 클릭(시험·자동 진행)은 사람의 연타가 아니므로 막지 않는다 */
+  var INPUT_GUARD_MS = 450, inputGuardUntil = 0;
+  function armInputGuard() { inputGuardUntil = Date.now() + INPUT_GUARD_MS; }
+  function inputGuarded(ev) { return !!(ev && ev.isTrusted && Date.now() < inputGuardUntil); }
   function pickChoice(cardId, value) {
     var rc = engine.reconfirmView ? engine.reconfirmView(cardId, value) : null;
     if (signWriting) return;      // S01-HANDWRITING-01: 서명을 써 넣는 중에는 다시 누르지 않는다
     if (!rc && cardId === FLOW.declareCard && value === PRES.sign.value) { pendingRc = null; writeSignThen(function () { engine.choose(cardId, value); }); return; }      // S01-HANDWRITING-01: 서명란에 이름이 써진 뒤 결행 선언(엔진 절차·결과 불변)
     if (!rc) { pendingRc = null; engine.choose(cardId, value); return; }
-    pendingRc = { cardId: cardId, value: value }; render(); focusReconfirm();
+    pendingRc = { cardId: cardId, value: value }; armInputGuard(); render(); focusReconfirm();
   }
   function rcCurrent() {      // 지금 화면에 이어서 보일 수 있는 재확인인가 (카드·선택 상태가 바뀌었으면 버린다)
     if (!pendingRc) return null;
@@ -476,7 +483,8 @@
     if (rc.title) body.push(h('h3', { class: 'rc-title', text: rc.title }));
     body.push(dialogueBlock(rc.lines, 'dialogue rc-dialogue'));
     kids.push(h('div', { class: 'reconfirm', id: 'reconfirm', role: 'group', tabindex: '-1', 'aria-label': v.part.choice.prompt }, body));
-    actions.appendChild(h('button', { class: 'choice is-open rc-go', id: 'btn-rc-go', type: 'button', onclick: function () {
+    actions.appendChild(h('button', { class: 'choice is-open rc-go', id: 'btn-rc-go', type: 'button', onclick: function (ev) {
+      if (inputGuarded(ev)) return;
       var p = pendingRc; pendingRc = null; if (p) engine.choose(p.cardId, p.value); } }, [h('span', { class: 'ch-label', text: rc.go })]));
     actions.appendChild(h('button', { class: 'choice is-open rc-back', id: 'btn-rc-back', type: 'button', onclick: function () {
       var val = pendingRc && pendingRc.value; pendingRc = null; render();
@@ -490,9 +498,9 @@
 
   var showRecord = false;
   /* [처음부터] · [선택 기록 보기] — 선택 목록(태그). RC 원장은 개발자 모드(?debug=1)에서만 */
-  function endActions(kids) {
+  function endActions(kids, hideRestart) {      // UX-FIX P-8: 3부작 영역(같은 동작의 다시 시작 단추가 이미 있다)이 보일 때는 하단 대형 [처음부터]를 화면에서 숨긴다(요소·동작은 그대로)
     kids.push(h('div', { class: 'actions' }, [
-      h('button', { class: 'primary', id: 'btn-restart', onclick: restart }, ['처음부터']),
+      h('button', { class: 'primary', id: 'btn-restart', hidden: !!hideRestart, onclick: restart }, ['처음부터']),
       h('button', { class: 'secondary', id: 'btn-record', 'aria-expanded': String(showRecord), onclick: function () { showRecord = !showRecord; render(); } }, [showRecord ? '선택 기록 닫기' : '선택 기록 보기'])
     ]));
     if (showRecord) {
@@ -540,7 +548,7 @@
       var tb = G.COUP_TRILOGY.renderEndingBridge({ scenarioId: SC.id, state: s, onRestart: restart });
       if (tb) kids.push(tb);
     }
-    endActions(kids);
+    endActions(kids, !!tb);
     return h('article', { class: 'card boundary result' }, kids);
   }
   /* BRANCH-01 (S01-M4-HISTORY-BRANCH-DESIGN-01 R0 §3.5): 결말 뒤 「그날의 갈림길」. 갈림길마다 이 판의 하루와 실제 역사의 하루를 나란히 놓는다.
@@ -591,17 +599,18 @@
       var tbNoexec = G.COUP_TRILOGY.renderEndingBridge({ scenarioId: SC.id, endingId: 'X-END-NOEXEC', state: s, onRestart: restart });
       if (tbNoexec) kids.push(tbNoexec);
     }
-    endActions(kids);
+    endActions(kids, !!tbNoexec);
     return h('article', { class: 'card boundary result' }, kids);
   }
 
   /* ---------- 같은 시간대 정보 재열람 (공통 UX; 엔진 기록 s.pages 를 읽기만 한다 — 시간·선택·자원·사건 불변) ---------- */
   var reviewIdx = null;                    // null = 지금 화면(live). 숫자 = 지난 쪽을 다시 보는 중 (UI 상태일 뿐, 엔진 상태 아님)
   function reviewBar(rv, idx) {
-    return h('nav', { class: 'reviewbar', id: 'reviewbar', 'aria-label': '이 시점의 정보 다시 보기' }, [
+    var live = idx >= rv.live;      // UX-FIX M-1: 지금 읽는 화면에서는 꺼진 [다음 정보 ▶]와 쪽수를 숨기고 [◀ 이전 정보]만 둔다. 지난 정보를 다시 볼 때만 전체 탐색 바를 보인다(요소는 그대로 두고 화면에서만 숨김)
+    return h('nav', { class: 'reviewbar' + (live ? ' is-live' : ''), id: 'reviewbar', 'aria-label': '이 시점의 정보 다시 보기' }, [
       h('button', { class: 'rv-btn', id: 'btn-review-prev', type: 'button', disabled: idx <= 0, onclick: function () { reviewGo(-1); } }, ['◀ 이전 정보']),
-      h('span', { class: 'rv-pos', id: 'review-pos', text: (idx + 1) + ' / ' + rv.pages.length + ' · ' + rv.pages[idx].label }),
-      h('button', { class: 'rv-btn', id: 'btn-review-next', type: 'button', disabled: idx >= rv.pages.length - 1, onclick: function () { reviewGo(1); } }, ['다음 정보 ▶'])
+      h('span', { class: 'rv-pos', id: 'review-pos', hidden: live, text: (idx + 1) + ' / ' + rv.pages.length + ' · ' + rv.pages[idx].label }),
+      h('button', { class: 'rv-btn', id: 'btn-review-next', type: 'button', hidden: live, disabled: idx >= rv.pages.length - 1, onclick: function () { reviewGo(1); } }, ['다음 정보 ▶'])
     ]);
   }
   function reviewGo(delta) {
@@ -880,7 +889,9 @@
     PRES.panels.forEach(function (pn) {
       var pid = pn.id, meta = DATA.panels[pid], pv = engine.panelView(pid);
       var sec = h('div', { class: 'pn ' + (pv.open ? 'open' : 'locked'), 'data-panel': pid });
-      sec.appendChild(h('h4', null, [meta.name, h('span', { class: 'pn-state', text: pv.open ? ' · 열림' : ' · 잠김' })]));
+      var isNew = pv.open && !pnSeen[pid];      // UX-FIX P-4: 새로 열린 공작 탭에 뉴스 피드의 「새 소식」과 같은 성격의 배지를 처음 만질 때까지 둔다
+      sec.appendChild(h('h4', null, [meta.name, h('span', { class: 'pn-state', text: pv.open ? ' · 열림' : ' · 잠김' })].concat(isNew ? [h('span', { class: 'pn-new', text: '새 공작' })] : [])));
+      if (isNew) sec.classList.add('is-new');
       if (!pv.open) { sec.appendChild(h('p', { class: 'empty', text: '아직 열리지 않았습니다.' })); foldSec(sec, pid); box.appendChild(sec); return; }
       sec.appendChild(h('p', { class: 'hint pn-sum', text: meta.summary }));
       pv.ops.forEach(function (r) {
@@ -928,7 +939,13 @@
     });
   }
   /* UQA08-R5: 세 패널 각각의 제목줄이 독립 접기/펴기 단추. 보이는 내용·열림 조건·잠금 표시는 그대로이고, 접으면 그 구획 본문만 가린다(잠금 우회·자동 이동·강조 없음). 상태는 화면 메모리뿐 */
-  var pnOpen = {};
+  var pnOpen = {}, pnSeen = {};
+  function markPanelSeen(sec, pid) {      // 처음 펼쳐 보거나 그 안의 공작 단추를 누르면 「새 공작」 표시를 거둔다(화면 상태일 뿐)
+    if (pnSeen[pid]) return;
+    pnSeen[pid] = true; sec.classList.remove('is-new');
+    var nb = sec.querySelector('.pn-new'); if (nb) nb.remove();
+  }
+  function markOpenPanelsSeen() { PRES.panels.forEach(function (pn) { if (engine.panelView(pn.id).open) pnSeen[pn.id] = true; }); }
   function foldSec(sec, pid) {
     var open = pnOpen[pid] == null ? !(window.matchMedia && window.matchMedia('(max-width: 699px)').matches) : pnOpen[pid];
     var head = sec.firstChild, body = h('div', { class: 'pn-body', id: 'pn-body-' + pid });
@@ -936,7 +953,9 @@
     body.hidden = !open;
     var btn = h('button', { type: 'button', class: 'pn-head', 'aria-expanded': String(open), 'aria-controls': 'pn-body-' + pid, onclick: function () {
       var o = body.hidden; pnOpen[pid] = o; body.hidden = !o; btn.setAttribute('aria-expanded', String(o));
+      markPanelSeen(sec, pid);
     } });
+    sec.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('button.opbtn')) markPanelSeen(sec, pid); }, true);
     while (head.firstChild) btn.appendChild(head.firstChild);
     head.appendChild(btn); sec.appendChild(body);
   }
@@ -1127,12 +1146,41 @@
     else { img.onload = show; img.onerror = function () { introFinish(true); }; it.timers.push(setTimeout(function () { if (!it.shown) introFinish(true); }, 4000)); }
   }
 
+  /* UX-FIX M-1: 지금 눌러야 할 진행 버튼(「다음」·「시작한다」·선택지 등)이 화면 아래로 벗어나 있으면 하단에 작은 안내를 띄운다.
+   * 표시 전용 — 누르면 그 버튼이 보이게 내려 줄 뿐 아무 선택도 하지 않는다. 팝업·삽화 먼저 보기 중에는 띄우지 않는다 */
+  var scrollHintEl = null, scrollHintRaf = 0, scrollHintTarget = null;
+  function progressTarget() {
+    if (!stage || intro || $('news-overlay') || feedNewsEl || readyEl || prologueEl || charEl || confirmEl) return null;
+    var sel = '#btn-next, #btn-close, #btn-start, #btn-rc-go, #btn-restore-recent, .actions button.choice.is-open';
+    var list = stage.querySelectorAll(sel);
+    for (var i = 0; i < list.length; i++) if (!list[i].disabled && !list[i].hidden && list[i].getClientRects().length) return list[i];
+    return null;
+  }
+  function updateScrollHint() {
+    scrollHintRaf = 0;
+    if (!scrollHintEl) return;
+    var t = progressTarget(), show = false;
+    if (t) { var r = t.getBoundingClientRect(); show = r.top > window.innerHeight - 6; }
+    scrollHintTarget = show ? t : null;
+    scrollHintEl.hidden = !show;
+  }
+  function queueScrollHint() { if (!scrollHintRaf) scrollHintRaf = requestAnimationFrame(updateScrollHint); }
+  (function initScrollHint() {
+    scrollHintEl = h('button', { type: 'button', class: 'scroll-hint', id: 'scroll-hint', hidden: true, tabindex: '-1', 'aria-hidden': 'true', onclick: function () {
+      var t = scrollHintTarget; if (!t || !t.isConnected) return;
+      var r = t.getBoundingClientRect(); window.scrollTo({ top: Math.max(0, window.scrollY + r.bottom - window.innerHeight + 96), behavior: 'smooth' });
+    } }, ['▼ 아래에서 이어서 진행합니다']);
+    document.body.appendChild(scrollHintEl);
+    window.addEventListener('scroll', queueScrollHint, { passive: true });
+    window.addEventListener('resize', queueScrollHint);
+  })();
   function syncScrollLock() { document.body.style.overflow = (prologueEl || charEl || feedNewsEl || confirmEl || readyEl || $('news-overlay') || (G.COUP_MENU && G.COUP_MENU.isOpen && G.COUP_MENU.isOpen())) ? 'hidden' : ''; }   // 팝업·프롤로그가 떠 있는 동안 뒤 화면은 스크롤하지 않는다
   function render() {
     var s = engine.s, v = engine.currentView();
     var key = !s.started ? 'start' : s.gameOver ? 'gameover:' + s.gameOver.contentId : v ? v.card.id + ':' + v.partIndex : 'idle:' + s.userPaused;
-    var newKey = key !== lastKey;
-    if (newKey) { detailOpen = false; reviewIdx = null; lastKey = key; pendingRc = null; }      // 쪽·카드가 바뀌면 재확인 화면 상태도 버린다
+    var newKey = key !== lastKey, prevKey = lastKey;
+    if (newKey) { detailOpen = false; reviewIdx = null; lastKey = key; pendingRc = null; }
+    if (newKey && v && v.part && v.part.choice && !v.choiceDone) armInputGuard();      // UX-FIX P-3: 새로 뜬 선택지는 잠깐(0.45초) 사람의 입력을 받지 않는다      // 쪽·카드가 바뀌면 재확인 화면 상태도 버린다
     var keepY = (!newKey && s.gameOver) ? window.scrollY : null;          // Game Over 읽기 위치 유지
     var node = !s.started ? renderStartScreen() : s.gameOver ? renderGameOver() : v ? renderCard(v) : renderIdle();
     stage.textContent = '';
@@ -1162,10 +1210,15 @@
         if (top2 < off2 || top2 > window.innerHeight - 80) window.scrollTo(0, Math.max(0, top2 + window.scrollY - off2 - 8));
       } catch (e) { /* 표시 보조 — 실패해도 진행에 영향 없음 */ }
     }
+    else if (newKey && !v && s.started && !s.gameOver && prevKey && prevKey.indexOf('idle:') !== 0) {      // UX-FIX P-1: 카드를 닫아 대기 화면으로 돌아올 때도 상단 바(정지·재개 단추)가 보이는 위치로 되돌린다(고정 상단 바인 화면은 해당 없음)
+      var tbi = $('topbar');
+      if (tbi && tbi.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+    }
     var pb = $('proto-banner'); if (pb) { var showB = !!(s.executed && s.executed.result); showB = showB && DEBUG; pb.hidden = !showB; pb.textContent = showB ? E.PROTO_BANNER : ''; }     // 결과가 나온 뒤에는 항상 상단에 표시
     $('btn-prologue').hidden = !s.started;
     renderClock(); renderControls(); renderFeed(); renderNotebook(); renderPeople(); renderInfluence(); renderPanels(); renderExecute();
     decorate(stage); dlgAfterRender(); decorate($('feed')); decorate($('notebook')); decorate($('people-slot')); decorate($('influence')); decorate($('panels')); decorate($('execute'));
+    queueScrollHint(); setTimeout(queueScrollHint, 900);      // UX-FIX M-1: 삽화 먼저 보기·글 나타남이 끝난 뒤에도 한 번 더 확인
     if (DEBUG) renderDebug();
   }
   function renderDebug() {
@@ -1467,7 +1520,7 @@
     sv.busy = true; sv.error = null; updatePanels();
     persist.restore(engine, which, { expectId: expectId }).then(function (r) {
       sv.busy = false;
-      if (r.ok) { afterLeave(); sv.newGameReady = false; sv.restoredNote = { day: r.gameDay, savedAt: r.savedAt }; render(); }
+      if (r.ok) { afterLeave(); sv.newGameReady = false; sv.restoredNote = { day: r.gameDay, savedAt: r.savedAt }; markOpenPanelsSeen(); render(); }      // UX-FIX P-4: 이어한 판에서 이미 열려 있던 공작 탭에는 「새 공작」 표시를 붙이지 않는다
       else { sv.error = errText(r); updatePanels(); }
       return refreshList();
     });
@@ -1708,7 +1761,7 @@
         sv.busy = true; sv.error = null; updatePanels();
         return persist.restore(engine, which, { expectId: expectId }).then(function (r) {
           sv.busy = false;
-          if (r.ok) { afterLeave(); sv.newGameReady = false; sv.restoredNote = { day: r.gameDay, savedAt: r.savedAt }; render(); }
+          if (r.ok) { afterLeave(); sv.newGameReady = false; sv.restoredNote = { day: r.gameDay, savedAt: r.savedAt }; markOpenPanelsSeen(); render(); }      // UX-FIX P-4: 이어한 판에서 이미 열려 있던 공작 탭에는 「새 공작」 표시를 붙이지 않는다
           else { sv.error = errText(r); updatePanels(); }
           return refreshList().then(function () { return r; });
         });

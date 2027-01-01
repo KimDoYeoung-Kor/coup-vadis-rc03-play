@@ -34,9 +34,10 @@ html.s02 .trilogy-bridge {
   background: rgba(90, 53, 34, 0.06);
 }
 html.s03 .trilogy-bridge {
-  border-top-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e8edf4;
+  /* UX-FIX M-3: S03 결말 카드는 밝은 바탕이다. 맺음 문장·보조 버튼·기록 상자의 글자·테두리·바탕을 밝은 카드용 색으로 바꾼다(채택 문구 TR-01~TR-19·구조 불변) */
+  border-top-color: rgba(13, 15, 18, 0.18);
+  background: rgba(13, 15, 18, 0.04);
+  color: var(--i, #0d0f12);
 }
 .trilogy-bridge.is-gameover {
   margin-top: 20px;
@@ -50,7 +51,7 @@ html.s03 .trilogy-bridge {
   color: var(--muted, #575c50);
 }
 html.s03 .trilogy-kicker {
-  color: #9aa6b8;
+  color: #4a5260;
 }
 
 .trilogy-lines {
@@ -115,6 +116,26 @@ html.s03 .trilogy-kicker {
 .trilogy-record-val.is-empty {
   color: #8896aa;
 }
+html.s03 .trilogy-record {
+  border-color: rgba(13, 15, 18, 0.2);
+  background: #eef0f4;
+}
+html.s03 .trilogy-record-title {
+  color: #3b4452;
+}
+html.s03 .trilogy-record-item {
+  border-top-color: rgba(13, 15, 18, 0.12);
+  color: #1b2028;
+}
+html.s03 .trilogy-record-ep {
+  color: #2a313c;
+}
+html.s03 .trilogy-record-val {
+  color: #0d0f12;
+}
+html.s03 .trilogy-record-val.is-empty {
+  color: #576072;
+}
 
 /* ── 연대기 브리지 버튼 행 (PC 가로 배치 · 모바일 세로 스택 · 터치 >= 44px) ── */
 .trilogy-actions {
@@ -168,8 +189,11 @@ html.s03 .trilogy-kicker {
   background: rgba(128, 128, 128, 0.12);
 }
 html.s03 .trilogy-btn-secondary {
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #e2e8f0;
+  border-color: rgba(13, 15, 18, 0.4);
+  color: #1b2028;
+}
+html.s03 .trilogy-btn-secondary:hover:not(:disabled) {
+  background: rgba(13, 15, 18, 0.07);
 }
 
 @media (max-width: 699px) {

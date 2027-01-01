@@ -458,6 +458,9 @@ main.folder:has(#nb-main-fold[open]),main.folder:has(#people-slot .nb-fold[open]
 #stage>.card>.cardmeta{display:flex;align-items:center;min-height:38px;box-sizing:border-box;padding-right:min(48%,260px)}
 #stage>.card>.cardmeta+.chip{position:absolute;top:30px;right:28px;max-width:min(48%,260px);margin:0;line-height:1.25;overflow-wrap:anywhere}
 #stage>.card>.cardmeta+.chip:empty{display:none}
+/* UX-FIX P-9: 지난 정보를 다시 볼 때만 장면 표지를 날짜 줄 오른쪽 위 고정에서 풀어 일반 배치로 돌린다(위쪽 [다음 정보 ▶]를 덮지 않게). 본선 화면은 그대로 */
+#stage>.card.review>.cardmeta{padding-right:0}
+#stage>.card.review>.cardmeta+.chip{position:static;max-width:none;margin:2px 0 8px;align-self:flex-start;display:inline-block}
 @media (min-width:700px) and (max-width:1099px){#stage>.card>.cardmeta+.chip{right:24px}}
 @media (max-width:699px){#stage>.card>.cardmeta+.chip{top:24px;right:12px}}
 

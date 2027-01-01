@@ -1,6 +1,6 @@
 /* S01-SOUND-01 「음향 설정」·「음향 크레딧」 — D2 ProMax R2 F1 물성 계승(마닐라 간지 + 본문 내지)
    게임 안에서는 art.css 변수를 따르고, 단독 시험 페이지에서는 같은 값의 대체값을 쓴다. */
-.s01snd-btn,.s01snd-dlg{
+.s01snd-btn,.s01snd-dlg,.s01snd-dlg-vars{      /* UX-FIX P-2: 인게임 메뉴 음향 칸(.igm-audio-host.s01snd-dlg-vars)에도 색 변수를 정의해 슬라이더 손잡이·체크박스 색이 나오게 한다 */
   --s-paper:var(--paper,#fbf8f0);--s-ink:var(--ink,#252922);--s-ink-soft:var(--ink-soft,#3c4036);--s-muted:var(--muted,#575c50);
   --s-rule:var(--rule,#cfc4ae);--s-olive:var(--olive,#536248);--s-olive-ink:var(--olive-ink,#3f4b36);--s-link:var(--link,#315579);
   --s-manila:var(--folder,#d9c8a1);--s-tab:var(--tab-front,#cdb98d);--s-desk-ink:var(--desk-ink,#efe6d2);

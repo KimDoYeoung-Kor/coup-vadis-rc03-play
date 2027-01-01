@@ -7,6 +7,10 @@
 .ill-wide img{aspect-ratio:16/9;box-shadow:0 0 0 1px rgba(40,30,15,.55),0 2px 6px rgba(40,28,10,.28)}
 /* 카드 제목 바로 아래 — 종이 위에 붙인 사진처럼 위아래만 숨을 둔다 */
 #stage>.card>.ill-wide{margin:12px 0 18px}
+/* UX-FIX P-7: 높이가 낮은 PC 화면에서 본문 삽화의 세로 최대 높이만 16:9 비율 그대로 축소해 첫 화면에 본문·진행 동선이 함께 보이도록 조정(삽화 파일 불변) */
+@media (min-width:700px) and (max-height:850px){
+  #stage>.card>.ill-wide{max-width:min(100%,calc(clamp(200px,34vh,300px) * 16 / 9));margin-left:auto;margin-right:auto}
+}
 /* 신문 지면·피드 문서: 보도 사진처럼 가는 먹선 테두리 */
 .news-sheet .ill-wide img,.feed-doc .ill-wide img{box-shadow:0 0 0 1px #1c1812}
 .news-sheet .ill{margin:clamp(10px,1.6vw,18px) auto clamp(12px,2vw,22px);max-width:640px}      /* 넓은 PC 지면(최대 1080px)에서도 기사 본문이 첫 화면에 남도록 보도 사진 폭을 묶는다 */
