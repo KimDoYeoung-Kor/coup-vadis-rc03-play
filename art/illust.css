@@ -49,8 +49,10 @@ main.folder:has(#news-overlay){filter:none}
   font:400 clamp(19px,2.3vw,27px)/1.15 var(--hand,serif);color:var(--pen-ink,#1b2231);letter-spacing:.03em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s ease}
 .ill-photo-print:not(:has(.ill-photo-cap)){padding-bottom:clamp(26px,3.8vw,42px)}
-.ill-intro-skip{margin-top:clamp(16px,3vh,28px);padding-bottom:env(safe-area-inset-bottom,0px);font:400 12px/1 var(--sans,sans-serif);
-  letter-spacing:.24em;color:rgba(236,228,210,.5);opacity:0;transition:opacity .5s ease .8s;pointer-events:none}
+.ill-intro-skip{margin-top:clamp(16px,3vh,28px);min-height:44px;max-width:90%;padding:10px 18px;border:1px solid #bfa76e;border-radius:4px;
+  background:#282219;color:#f7e9c8;font:600 1rem/1.4 var(--sans,sans-serif);letter-spacing:.04em;cursor:pointer;
+  opacity:0;transition:opacity .2s ease}
+.ill-intro-skip:hover,.ill-intro-skip:focus-visible{background:#493a25;outline:2px solid #f5d78d;outline-offset:3px}
 .ill-intro.is-shown .ill-intro-skip{opacity:1}
 /* 본편으로: 책상이 걷히고, 사진은 테두리·그림자·메모를 벗으며 본문 속 자리로(변환 값은 JS 가 잰다) */
 .ill-intro.is-go{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;
@@ -73,6 +75,7 @@ figure.ill-awaiting img{visibility:hidden}
 }
 @media (prefers-reduced-motion:reduce){
   .ill-photo-print,.ill-intro.is-shown .ill-photo-print{transform:none;transition:opacity .3s ease}
+  .ill-intro-skip{transition:none}
   .ill-reveal>*{animation:none}
 }
 

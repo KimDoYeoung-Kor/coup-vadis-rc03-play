@@ -1056,6 +1056,9 @@
     it.done = true; intro = null;
     it.timers.forEach(clearTimeout);
     document.removeEventListener('keydown', it.onKey, true);
+    if (it.previousFocus && it.previousFocus.isConnected) {
+      try { it.previousFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
     var el = it.el, fig = it.fig, print = it.print, img = it.img;
     function unhide() { if (fig) fig.classList.remove('ill-awaiting'); }
     function drop() { unhide(); if (el.parentNode) el.parentNode.removeChild(el); it.after.splice(0).forEach(function (fn) { fn(); }); }      // after: 사진이 제자리에 붙은 뒤의 필기·직인
@@ -1102,11 +1105,13 @@
         : h('span', { class: 'ill-photo-cap', text: cap });
     }
     var print = h('div', { class: 'ill-photo-print' }, capNode ? [img, capNode] : [img]);
-    var el = h('div', { class: 'ill-intro', id: 'ill-intro', 'aria-hidden': 'true', 'data-ill': id, onclick: function () { introFinish(); } },
-      [print, h('span', { class: 'ill-intro-skip', text: '눌러서 계속' })]);
+    var guide = h('button', { class: 'ill-intro-skip', type: 'button', text: '화면을 눌러 계속 ▸' });
+    var el = h('div', { class: 'ill-intro', id: 'ill-intro', role: 'dialog', 'aria-modal': 'true', 'aria-label': '삽화 먼저 보기', 'data-ill': id, onclick: function () { introFinish(); } },
+      [print, guide]);
     el.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
     el.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-    var it = intro = { el: el, fig: fig, print: print, img: img, rm: rm, shown: false, done: false, timers: [], after: [], onKey: function (e) {
+    var it = intro = { el: el, fig: fig, print: print, img: img, rm: rm, shown: false, done: false, previousFocus: document.activeElement, timers: [], after: [], onKey: function (e) {
+      if (e.key === 'Tab') { e.preventDefault(); guide.focus({ preventScroll: true }); return; }
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); introFinish(); }
     } };
     fig.classList.add('ill-awaiting');      // 사진이 날아와 붙기 전까지 본문 속 같은 그림은 비워 둔다(두 장이 겹쳐 보이지 않게)
@@ -1116,6 +1121,7 @@
     function show() {
       if (it.shown || it.done) return; it.shown = true;
       el.classList.add('is-shown');
+      try { guide.focus({ preventScroll: true }); } catch (e) {}
     }
     if (img.complete && img.naturalWidth) it.timers.push(setTimeout(show, rm ? 0 : 120));
     else { img.onload = show; img.onerror = function () { introFinish(true); }; it.timers.push(setTimeout(function () { if (!it.shown) introFinish(true); }, 4000)); }

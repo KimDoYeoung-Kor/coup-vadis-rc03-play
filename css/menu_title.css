@@ -97,11 +97,16 @@ button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--
 .back-button { min-height: 44px; padding: 9px 15px; border: 1px solid #8c7951; border-radius: 3px; background: transparent; color: var(--menu-ink); font-size: 15px; }
 .back-button:hover { background: #383026; }
 .scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; }
-.scenario-grid a { display: block; min-width: 0; padding: 20px 24px; border-left: 6px solid #55643f; background: #fbf8ee; color: #2b2822; text-decoration: none; }
-.scenario-grid a:hover { background: #fff; }
+.scenario-grid a { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 20px 24px; border-left: 6px solid #55643f; background: #fbf8ee; color: #2b2822; text-decoration: none; transition: background .18s ease, box-shadow .18s ease, transform .18s ease; }
+.scenario-grid a:hover, .scenario-grid a:focus-visible { background: #fff; box-shadow: 0 4px 18px #100d0980; transform: translateY(-2px); }
+.scenario-grid a:active { transform: translateY(1px); }
 .scenario-grid img { display: block; width: 100%; height: auto; margin: 0 0 16px; }
 .scenario-grid b { display: block; font-size: 22px; margin-bottom: 6px; }
 .card-desc { display: block; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.card-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: auto; padding: 10px 14px; border: 1px solid #596442; border-radius: 3px; background: #e9eadb; color: #303b24; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.card-desc { margin-bottom: 16px; }
+.scenario-grid a:hover .card-action, .scenario-grid a:focus-visible .card-action, .scenario-grid a:active .card-action { background: #435337; color: #fff9e8; }
+.card-action span { font-family: system-ui, sans-serif; font-size: 20px; }
 @keyframes menu-appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 699px) {
   .menu-audio-toggle { top: 12px; right: 12px; padding: 8px 12px; font-size: 13px; }
@@ -117,5 +122,6 @@ button:focus-visible, .scenario-grid a:focus-visible { outline: 3px solid var(--
 }
 @media (prefers-reduced-motion: reduce) {
   .title-content, .scenario-screen { animation: none; }
-  .start-button, .menu-audio-toggle { transition: none; }
+  .start-button, .menu-audio-toggle, .scenario-grid a { transition: none; }
+  .scenario-grid a:hover, .scenario-grid a:focus-visible, .scenario-grid a:active { transform: none; }
 }
